@@ -1,0 +1,5 @@
+node_modules/
+.wrangler/
+.dev.vars
+# Lägg ditt riktiga quiz och dina låtar här: mappen skickas aldrig till GitHub.
+privat/

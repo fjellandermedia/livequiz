@@ -1,0 +1,64 @@
+{
+  "title": "Exempelquiz",
+  "settings": {
+    "time": 20,
+    "readTime": 3,
+    "scoreboardEvery": 1,
+    "autoReveal": true,
+    "showQuestionOnPhones": true,
+    "maxPlayers": 300
+  },
+  "questions": [
+    {
+      "type": "slide",
+      "title": "Välkommen till quizet!",
+      "text": "Svara på mobilen. Snabba rätta svar ger mest poäng."
+    },
+    {
+      "type": "choice",
+      "question": "Vilken är Sveriges största sjö?",
+      "options": ["Vättern", "Vänern", "Mälaren", "Storsjön"],
+      "answer": "Vänern"
+    },
+    {
+      "type": "choice",
+      "question": "Vilket lands flagga är det här?",
+      "image": "flagga.svg",
+      "options": ["Norge", "Färöarna", "Island", "Finland"],
+      "answer": "Island"
+    },
+    {
+      "type": "choice",
+      "question": "Vilken barnvisa är det här?",
+      "audio": { "src": "melodi.mp3", "start": 0, "duration": 15 },
+      "options": ["Imse vimse spindel", "Blinka lilla stjärna", "Gubben Noak", "Lilla snigel"],
+      "answer": "Blinka lilla stjärna",
+      "time": 25
+    },
+    {
+      "type": "text",
+      "question": "Vilken grupp vann Eurovision 1974 med låten Waterloo?",
+      "accept": ["ABBA"],
+      "time": 30
+    },
+    {
+      "type": "choice",
+      "question": "Sant eller falskt: botaniskt sett är tomaten ett bär.",
+      "options": ["Sant", "Falskt"],
+      "answer": "Sant",
+      "time": 15
+    },
+    {
+      "type": "slide",
+      "title": "Sista frågan",
+      "text": "Dubbla poäng!"
+    },
+    {
+      "type": "choice",
+      "question": "Hur många ben har en spindel?",
+      "options": ["6", "8", "10", "12"],
+      "answer": "8",
+      "points": 2
+    }
+  ]
+}

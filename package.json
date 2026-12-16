@@ -1,0 +1,25 @@
+{
+  "name": "livequiz",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Live-quiz för stora sällskap: Cloudflare Workers + Durable Objects",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "typecheck": "tsc --noEmit",
+    "check-quiz": "node scripts/check-quiz.mjs",
+    "loadtest": "node scripts/loadtest.mjs",
+    "types": "wrangler types"
+  },
+  "dependencies": {
+    "qrcode-generator": "^2.0.4"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3",
+    "wrangler": "^4.173.1"
+  },
+  "engines": {
+    "node": ">=22.18"
+  }
+}

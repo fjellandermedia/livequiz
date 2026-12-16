@@ -1,0 +1,45 @@
+name: Kontrollera och publicera
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run check-quiz
+
+  # Publicerar till Cloudflare om repot har hemligheterna CLOUDFLARE_API_TOKEN och CLOUDFLARE_ACCOUNT_ID.
+  # (Använder du Cloudflares egen GitHub-koppling i stället behövs inga hemligheter här, och steget hoppas över.)
+  deploy:
+    needs: check
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - name: Hoppa över om Cloudflare-hemligheter saknas
+        if: env.CLOUDFLARE_API_TOKEN == ''
+        run: echo "::notice::Ingen CLOUDFLARE_API_TOKEN i repots secrets, så inget publiceras härifrån."
+      - uses: actions/checkout@v5
+        if: env.CLOUDFLARE_API_TOKEN != ''
+      - uses: actions/setup-node@v5
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        with:
+          node-version: 22
+          cache: npm
+      - if: env.CLOUDFLARE_API_TOKEN != ''
+        run: npm ci
+      - if: env.CLOUDFLARE_API_TOKEN != ''
+        run: npx wrangler deploy

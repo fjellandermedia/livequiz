@@ -1,0 +1,17 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "livequiz",
+  "main": "src/index.ts",
+  "compatibility_date": "2025-11-01",
+  // Webbsidorna i public/ serveras direkt; allt annat (/api, /ws) går till Workern.
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS"
+  },
+  // Ett spelrum per PIN. SQLite-lagring krävs för att Durable Objects ska fungera på gratisplanen.
+  "durable_objects": {
+    "bindings": [{ "name": "ROOMS", "class_name": "QuizRoom" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["QuizRoom"] }],
+  "observability": { "enabled": true }
+}

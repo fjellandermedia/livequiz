@@ -1,1 +1,257 @@
-# livequiz
+# LiveQuiz
+
+Ett eget quizsystem i stil med Kahoot, byggt för stora sällskap (100+ deltagare).
+Deltagarna svarar på mobilen, storskärmen visar frågor, bilder och live-topplista,
+och musiken spelas från värddatorn.
+
+Det körs på **Cloudflare Workers + Durable Objects**, och koden ligger här på GitHub.
+Ett quiz med ett par hundra deltagare ryms med god marginal i Cloudflares gratisnivå.
+
+| Storskärm: lobby | Storskärm: fråga med bild |
+|---|---|
+| ![Lobby](docs/lobby.jpg) | ![Fråga](docs/fraga.jpg) |
+| **Storskärm: facit** | **Storskärm: slutresultat** |
+| ![Facit](docs/facit.jpg) | ![Slutresultat](docs/slutresultat.jpg) |
+
+![Mobilvyerna](docs/mobil.jpg)
+
+## Vad som ingår
+
+- **Frågetyper:** flerval (2–6 alternativ, även sant/falskt), fritext med tolerans för små stavfel, och "slides" för rubriker som "Runda 2: Musik".
+- **Bilder och musik** på vilken fråga som helst. Ljud kan starta mitt i en låt och stoppas efter X sekunder.
+- **Poäng efter snabbhet:** ett rätt svar ger 500–1000 poäng beroende på hur snabbt man svarar. Frågor kan ge dubbla poäng eller inga poäng alls.
+- **Live-topplista** efter varje fråga (eller var N:e), och en prispall på slutet.
+- **Deltagarna går med** via QR-kod eller PIN. De kan ladda om sidan eller tappa täckningen utan att förlora sina poäng.
+- **Värden** kan ta bort olämpliga namn, stoppa tiden, spela ljudet igen och ladda ner resultatet som CSV. Om värdsidan laddas om kan spelet återupptas.
+- **Svarstiden mäts på servern**, så det blir rättvist även för den som har sämre uppkoppling.
+
+## Så används det
+
+| Sida | Vem | Adress |
+|---|---|---|
+| Storskärm och kontroller | Värden, på datorn kopplad till projektor och högtalare | `https://<din-adress>/host` |
+| Svara | Deltagarna, på mobilen | `https://<din-adress>/` (eller QR-koden) |
+
+1. Öppna `/host`, välj din quizfil (och mappen med musik och bilder) och klicka på **Skapa spel**.
+2. Deltagarna skannar QR-koden eller går till adressen och skriver in PIN-koden.
+3. Tryck **Mellanslag** (eller klicka på *Nästa*) för att gå vidare. En presentationsfjärrkontroll fungerar också.
+
+| Tangent | Gör |
+|---|---|
+| Mellanslag / → / PageDown | Nästa steg |
+| S | Stoppa tiden och visa svaret direkt |
+| R | Spela ljudet igen |
+| M | Ljud av/på |
+| F | Helskärm |
+
+---
+
+## 1. Publicera på Cloudflare
+
+Du behöver ett gratis konto på [cloudflare.com](https://dash.cloudflare.com/sign-up). Välj **ett** av sätten nedan.
+
+### Alternativ A: Cloudflares GitHub-koppling (enklast)
+
+1. Gå till **Workers & Pages → Create → Import a repository** i Cloudflare-panelen.
+2. Koppla ditt GitHub-konto och välj repot `livequiz`.
+3. Behåll förvalen (byggkommandot kan vara tomt, deploy-kommandot är `npx wrangler deploy`) och klicka **Deploy**.
+4. Efter någon minut finns sidan på `https://livequiz.<ditt-konto>.workers.dev`.
+
+Därefter publiceras varje push till `main` automatiskt.
+
+### Alternativ B: GitHub Actions
+
+1. Skapa en API-token i Cloudflare-panelen: **My Profile → API Tokens → Create Token → mallen "Edit Cloudflare Workers"**.
+2. Lägg in två secrets i GitHub-repot (**Settings → Secrets and variables → Actions**):
+   - `CLOUDFLARE_API_TOKEN`: tokenen
+   - `CLOUDFLARE_ACCOUNT_ID`: ditt Account ID (syns till höger på översiktssidan i Cloudflare)
+3. Pusha till `main`. Arbetsflödet i `.github/workflows/deploy.yml` kontrollerar koden och publicerar.
+
+### Alternativ C: från din egen dator
+
+```bash
+npm install
+```
+
+```bash
+npx wrangler login
+```
+
+```bash
+npx wrangler deploy
+```
+
+### Värdlösenord (rekommenderas)
+
+Utan lösenord kan vem som helst som hittar `/host` skapa egna spel. Det påverkar inte ditt spel, men lägg ändå till ett lösenord:
+**Workers & Pages → livequiz → Settings → Variables and Secrets → Add**, typ *Secret*, namn `HOST_PASSWORD`.
+Från kommandoraden går det också:
+
+```bash
+npx wrangler secret put HOST_PASSWORD
+```
+
+---
+
+## 2. Skriv ditt quiz
+
+Ett quiz är en JSON-fil. Utgå från [`quiz/example.json`](quiz/example.json).
+
+> ⚠️ **Det här repot är publikt.** Lägg inte ditt riktiga quiz eller din musik i repot, för då kan deltagarna hitta svaren.
+> Lägg filerna i mappen `privat/` (den skickas aldrig till GitHub) eller någon annanstans på datorn. Quizfilen laddas upp
+> när du skapar spelet, och musiken spelas direkt från din dator.
+
+```json
+{
+  "title": "Julquiz 2026",
+  "settings": { "time": 20, "readTime": 3, "scoreboardEvery": 1 },
+  "questions": [
+    { "type": "slide", "title": "Runda 1", "text": "Allmänbildning" },
+
+    {
+      "type": "choice",
+      "question": "Vilken är Sveriges största sjö?",
+      "options": ["Vättern", "Vänern", "Mälaren", "Storsjön"],
+      "answer": "Vänern"
+    },
+    {
+      "type": "choice",
+      "question": "Vilket lands flagga är det här?",
+      "image": "flagga.svg",
+      "options": ["Norge", "Island", "Finland"],
+      "answer": "Island"
+    },
+    {
+      "type": "choice",
+      "question": "Vilken låt är det här?",
+      "audio": { "src": "lat07.mp3", "start": 42, "duration": 20 },
+      "options": ["Dancing Queen", "Waterloo", "Mamma Mia", "SOS"],
+      "answer": "Waterloo",
+      "time": 30
+    },
+    {
+      "type": "text",
+      "question": "Vilken grupp framför låten?",
+      "audio": "lat07.mp3",
+      "accept": ["ABBA"],
+      "points": 2
+    }
+  ]
+}
+```
+
+### Fält per fråga
+
+| Fält | Gäller | Beskrivning |
+|---|---|---|
+| `type` | alla | `"choice"` (flerval), `"text"` (fritext) eller `"slide"` (rubrik eller info). |
+| `question` | choice, text | Frågetexten. |
+| `options` | choice | 2–6 svarsalternativ. |
+| `answer` | choice | Texten på det rätta alternativet. Är flera rätt anger du en lista: `["A", "B"]`. |
+| `accept` | text | Lista med godkända svar. Stora och små bokstäver, accenter, skiljetecken och mellanslag spelar ingen roll, och små stavfel godkänns (1 fel från 5 tecken, 2 fel från 10). Stäng av toleransen med `"fuzzy": false`. |
+| `title`, `text` | slide | Rubrik och undertext. |
+| `image` | alla | Bild som visas på storskärmen: ett filnamn eller en `https://`-adress. |
+| `audio` | alla | Ljud som spelas från värddatorn när frågan startar. Ett filnamn, eller `{ "src": "fil.mp3", "start": 30, "duration": 20, "volume": 0.8 }`, där start och duration anges i sekunder. |
+| `time` | choice, text | Svarstid i sekunder (standard: `settings.time`). |
+| `points` | choice, text | Poängfaktor: `1` normal, `2` dubbla poäng, `0` övningsfråga. |
+
+### Inställningar (`settings`)
+
+| Fält | Standard | Beskrivning |
+|---|---|---|
+| `time` | 20 | Svarstid per fråga i sekunder. |
+| `readTime` | 3 | Sekunder som frågan visas innan man kan svara. |
+| `scoreboardEvery` | 1 | Visa topplistan efter var N:e fråga (0 = bara på slutet). |
+| `autoReveal` | true | Visa svaret direkt när alla anslutna har svarat. |
+| `showQuestionOnPhones` | true | Visa frågetexten på mobilerna, inte bara på storskärmen. |
+| `maxPlayers` | 300 | Max antal deltagare. |
+
+### Kontrollera quizet
+
+```bash
+npm run check-quiz -- privat/mitt-quiz.json privat/media
+```
+
+Kommandot visar fel med frågenummer, räknar frågorna, uppskattar speltiden och kontrollerar att alla musik- och bildfiler finns i mappen.
+Samma kontroll görs när du laddar upp quizet på värdsidan.
+
+## 3. Musik och bilder
+
+En mediefil kan ligga på tre ställen. Värdsidan letar i den här ordningen:
+
+1. **Lokalt på värddatorn (rekommenderas för musik).** Klicka på *Välj mapp…* på värdsidan. Filerna spelas direkt från datorn, laddas aldrig upp och startar utan fördröjning. Panelen *📁 Media* visar ✓ eller ✗ för varje fil, så att du ser om något saknas.
+2. **I `public/media/`** i repot. Då ligger filen på servern. Passar bilder och ljud som får vara publika.
+3. **En `https://`-adress** till en bild någon annanstans.
+
+Tips:
+- MP3 fungerar i alla webbläsare. Ge filerna neutrala namn som `lat07.mp3`, inte `abba-waterloo.mp3`.
+- Bilder visas bara på storskärmen. Mobilerna visar texten "Titta på storskärmen" och svarsknapparna, så att 100 telefoner inte behöver ladda ner bilder över lokalens wifi.
+- Om du laddar om värdsidan behöver du välja mediemappen igen. Spelet i sig fortsätter som vanligt.
+
+## 4. Inför quizet: checklista
+
+- [ ] Kör en generalrepetition på plats: värddator, projektor och ljud via HDMI eller högtalarkabel.
+- [ ] Klicka en gång på värdsidan innan quizet börjar. Webbläsare spelar inte upp ljud förrän någon har klickat på sidan.
+- [ ] Kolla att *📁 Media* visar ✓ för alla filer.
+- [ ] Testa mobiltäckning och wifi i lokalen. Trafiken är liten, så mobildata räcker gott. Sätt gärna upp wifi-uppgifterna bredvid QR-koden.
+- [ ] Testa med botar (se nedan) mot den publicerade adressen.
+- [ ] Stäng av skärmsläckare och strömsparläge på värddatorn.
+
+Om något strular:
+- **Värdsidan laddas om eller datorn startas om:** öppna `/host` igen och klicka på **Återuppta spelet**. Spelet och poängen finns kvar.
+- **En deltagare laddar om eller tappar täckningen:** mobilen ansluter automatiskt igen och behåller namn och poäng.
+- **Någon har ett olämpligt namn:** klicka på namnet i lobbyn för att ta bort personen.
+
+## 5. Utveckling och lasttest
+
+```bash
+npm install
+```
+
+```bash
+npm run dev
+```
+
+Sidan finns då på http://localhost:8787 (värdsidan på `/host`). Vill du testa med lösenord lokalt skapar du en fil `.dev.vars` med raden `HOST_PASSWORD=något`.
+
+**Lasttest med 100 simulerade deltagare.** Kommandot skapar ett testspel, spelar igenom det och kontrollerar att alla svar och poäng stämmer:
+
+```bash
+npm run loadtest -- --url http://localhost:8787 --players 100
+```
+
+Mot den publicerade sidan (lägg till `--password` om du satt ett lösenord):
+
+```bash
+npm run loadtest -- --url https://livequiz.<ditt-konto>.workers.dev --players 150
+```
+
+Du kan också låta botar gå med i ett spel som du själv styr från värdsidan:
+
+```bash
+npm run loadtest -- --url https://livequiz.<ditt-konto>.workers.dev --pin 123456 --players 100
+```
+
+Övriga kommandon: `npm run typecheck` kontrollerar TypeScript-koden, och `npm run types` uppdaterar `worker-configuration.d.ts` efter ändringar i `wrangler.jsonc`.
+
+## Hur det fungerar
+
+```
+ Mobiler (100+)  ──WebSocket──┐
+                              ▼
+ Storskärm /host ──WebSocket──► Cloudflare Worker ──► Durable Object "QuizRoom" (ett per PIN)
+                                     │                  • håller spelets tillstånd och poäng
+                                     │                  • mäter svarstider och styr timers med larm
+                                     ▼                  • sparar allt i sin SQLite-lagring
+                               public/ (webbsidorna)
+```
+
+- `src/index.ts`: Workern. Skapar spel (`POST /api/create`), routar WebSockets (`/ws/<pin>`), ritar QR-koden och serverar webbsidorna.
+- `src/room.ts`: spelmotorn, en Durable Object per spel. Den använder Cloudflares hibernation-API, så att objektet kan sova mellan meddelanden utan att anslutningarna bryts.
+- `src/quiz.ts`: quizformatet med validering, poängräkning och rättning av fritextsvar.
+- `public/`: deltagarsidan (`index.html`) och värdsidan (`host.html`), i vanlig HTML, CSS och JS utan byggsteg.
+- `scripts/`: kontroll av quizfiler och lasttest.
+
+Poängformel: `round(1000 × points × (1 − svarstid / (2 × tid)))` för ett rätt svar, annars 0. Lika poäng ger delad placering.
+
+Exempelmedia (`flagga.svg`, `melodi.mp3` med "Blinka lilla stjärna") är gjorda för det här projektet och fria att använda.

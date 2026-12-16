@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#14112b">
+  <title>LiveQuiz</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>❓</text></svg>">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="player">
+    <div class="topbar hidden" id="topbar">
+      <span id="me"></span>
+      <span class="score" id="myscore">0 p</span>
+    </div>
+    <main id="view">
+      <div class="logo">Live<span>Quiz</span></div>
+      <form class="card" id="join-form" autocomplete="off">
+        <div class="field">
+          <label for="pin">Spelkod (PIN)</label>
+          <input id="pin" type="tel" inputmode="numeric" pattern="[0-9 ]*" maxlength="7" placeholder="123456" required>
+        </div>
+        <div class="field">
+          <label for="name">Ditt namn eller lagnamn</label>
+          <input id="name" maxlength="24" placeholder="t.ex. Quizkungarna" required autocapitalize="words">
+        </div>
+        <div class="error hidden" id="join-error"></div>
+        <button class="btn big" type="submit" style="width:100%">Gå med</button>
+      </form>
+    </main>
+  </div>
+  <div class="status-banner hidden" id="status">Ansluter igen…</div>
+  <script type="module" src="/js/player.js"></script>
+</body>
+</html>
