@@ -1,0 +1,63 @@
+{
+  "title": "Julquiz",
+  "settings": {
+    "time": 20,
+    "readTime": 3,
+    "scoreboardEvery": 1
+  },
+  "questions": [
+    {
+      "type": "slide",
+      "title": "Välkommen till julquizet!",
+      "text": "Svara på mobilen. Snabba rätta svar ger mest poäng."
+    },
+    {
+      "type": "choice",
+      "question": "Vilken av dessa är INTE en av jultomtens renar?",
+      "options": ["Vixen", "Cupid", "Chaser", "Comet"],
+      "answer": "Chaser"
+    },
+    {
+      "type": "choice",
+      "question": "Hur många hela tegelstenar krävs för att fylla det tomma utrymmet och färdigställa muren?",
+      "image": "tegel.svg",
+      "options": ["8", "9", "10", "11"],
+      "answer": "10",
+      "time": 30
+    },
+    {
+      "type": "choice",
+      "question": "Vart är familjen på väg när Kevin blir kvarglömd i filmen \"Ensam hemma\"?",
+      "options": ["Paris", "London", "New York", "Rom"],
+      "answer": "Paris"
+    },
+    {
+      "type": "choice",
+      "question": "Om NATUR skrivs så här i punktskrift – vad står det då på den nedre raden?",
+      "image": "punktskrift.svg",
+      "options": ["TUREN", "RUTAN", "LAGEN", "NUDEL"],
+      "answer": "RUTAN",
+      "time": 45
+    },
+    {
+      "type": "choice",
+      "question": "Varifrån kom helgonet Lucia, som vi firar den 13 december?",
+      "options": ["Grekland", "Spanien", "Sverige", "Sicilien"],
+      "answer": "Sicilien"
+    },
+    {
+      "type": "choice",
+      "question": "Hur många pilar finns det i bilden?",
+      "image": "pilar.svg",
+      "options": ["12", "16", "20", "24"],
+      "answer": "24",
+      "time": 40
+    },
+    {
+      "type": "choice",
+      "question": "I Japan har det blivit en jultradition att äta mat från en viss snabbmatskedja. Vilken?",
+      "options": ["KFC", "McDonald's", "Subway", "Pizza Hut"],
+      "answer": "KFC"
+    }
+  ]
+}

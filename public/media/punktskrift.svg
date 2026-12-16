@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 400" width="1800" height="800" font-family="Arial, Helvetica, sans-serif">
+<rect width="900" height="400" rx="24" fill="#16131f"/>
+<rect x="300" y="40" width="570" height="140" rx="10" fill="none" stroke="#fff" stroke-width="4"/>
+<text x="150" y="132" text-anchor="middle" font-size="60" font-weight="700" fill="#ffcc33">NATUR</text>
+<circle cx="350" cy="74" r="13" fill="#fff"/>
+<circle cx="350" cy="146" r="13" fill="#fff"/>
+<circle cx="386" cy="74" r="13" fill="#fff"/>
+<circle cx="386" cy="110" r="13" fill="#fff"/>
+<circle cx="460" cy="74" r="13" fill="#fff"/>
+<circle cx="570" cy="110" r="13" fill="#fff"/>
+<circle cx="570" cy="146" r="13" fill="#fff"/>
+<circle cx="606" cy="74" r="13" fill="#fff"/>
+<circle cx="606" cy="110" r="13" fill="#fff"/>
+<circle cx="680" cy="74" r="13" fill="#fff"/>
+<circle cx="680" cy="146" r="13" fill="#fff"/>
+<circle cx="716" cy="146" r="13" fill="#fff"/>
+<circle cx="790" cy="74" r="13" fill="#fff"/>
+<circle cx="790" cy="110" r="13" fill="#fff"/>
+<circle cx="790" cy="146" r="13" fill="#fff"/>
+<circle cx="826" cy="110" r="13" fill="#fff"/>
+<rect x="300" y="220" width="570" height="140" rx="10" fill="none" stroke="#fff" stroke-width="4"/>
+<text x="150" y="312" text-anchor="middle" font-size="96" font-weight="700" fill="#ffcc33">?</text>
+<circle cx="350" cy="254" r="13" fill="#fff"/>
+<circle cx="350" cy="290" r="13" fill="#fff"/>
+<circle cx="350" cy="326" r="13" fill="#fff"/>
+<circle cx="386" cy="290" r="13" fill="#fff"/>
+<circle cx="460" cy="254" r="13" fill="#fff"/>
+<circle cx="460" cy="326" r="13" fill="#fff"/>
+<circle cx="496" cy="326" r="13" fill="#fff"/>
+<circle cx="570" cy="290" r="13" fill="#fff"/>
+<circle cx="570" cy="326" r="13" fill="#fff"/>
+<circle cx="606" cy="254" r="13" fill="#fff"/>
+<circle cx="606" cy="290" r="13" fill="#fff"/>
+<circle cx="680" cy="254" r="13" fill="#fff"/>
+<circle cx="790" cy="254" r="13" fill="#fff"/>
+<circle cx="790" cy="326" r="13" fill="#fff"/>
+<circle cx="826" cy="254" r="13" fill="#fff"/>
+<circle cx="826" cy="290" r="13" fill="#fff"/>
+</svg>
