@@ -58,10 +58,27 @@ function qrSvg(text: string): Response {
   return new Response(svg, { headers: { "content-type": "image/svg+xml", "cache-control": "public, max-age=3600" } });
 }
 
+// Sidorna kan ligga på en annan server (t.ex. ett webbhotell) och anropa API:t härifrån.
+// Ingen inloggning sker via cookies, så det är ofarligt att tillåta alla ursprung.
+const CORS = {
+  "access-control-allow-origin": "*",
+  "access-control-allow-methods": "GET, POST, OPTIONS",
+  "access-control-allow-headers": "content-type",
+  "access-control-max-age": "86400",
+};
+
+function withCors(res: Response): Response {
+  const out = new Response(res.body, res);
+  for (const [k, v] of Object.entries(CORS)) out.headers.set(k, v);
+  return out;
+}
+
 export default {
   async fetch(request, env): Promise<Response> {
     const url = new URL(request.url);
     const path = url.pathname;
+
+    if (path.startsWith("/api/") && request.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
 
     if (path === "/api/config") {
       // Quizen i repot, med titel och antal frågor (inga svar).
@@ -74,12 +91,12 @@ export default {
           errors: errors.length,
         };
       });
-      return json({ passwordRequired: !!env.HOST_PASSWORD, quizzes });
+      return withCors(json({ passwordRequired: !!env.HOST_PASSWORD, quizzes }));
     }
 
     if (path === "/api/create") {
       if (request.method !== "POST") return json({ error: "Använd POST." }, 405);
-      return createGame(request, env);
+      return withCors(await createGame(request, env));
     }
 
     let m = path.match(/^\/ws\/(\d{6})$/);
@@ -90,11 +107,11 @@ export default {
 
     m = path.match(/^\/api\/qr\/(\d{6})\.svg$/);
     if (m) {
-      // Värdsidan skickar med adressen den visas på (?origin=), så att QR-koden
-      // pekar rätt även när quizet körs bakom en egen domän eller proxy.
-      const origin = url.searchParams.get("origin");
-      const base = origin && /^https?:\/\/[a-z0-9.-]+(:\d{1,5})?$/i.test(origin) ? origin : url.origin;
-      return qrSvg(`${base}/?pin=${m[1]}`);
+      // Värdsidan skickar med deltagarsidans adress (?base=), så att QR-koden pekar rätt
+      // även när sidorna ligger på en egen domän, bakom en proxy eller på ett webbhotell.
+      const given = url.searchParams.get("base");
+      const base = given && /^https?:\/\/[a-z0-9.-]+(:\d{1,5})?\/([\w.~%-]+\/)*$/i.test(given) ? given : `${url.origin}/`;
+      return withCors(qrSvg(`${base}?pin=${m[1]}`));
     }
 
     return env.ASSETS.fetch(request);

@@ -1,4 +1,4 @@
-import { connect, esc, LETTERS, fmt, Countdown } from "./net.js";
+import { connect, esc, LETTERS, fmt, Countdown, api } from "./net.js";
 import { sceneHtml, initVisuals } from "./scenes.js";
 
 const $ = (s) => document.querySelector(s);
@@ -34,12 +34,12 @@ function resolve(name) {
   if (isUrl(name)) return name;
   if (localFiles.has(name)) return localFiles.get(name);
   if (localFiles.has(basename(name))) return localFiles.get(basename(name));
-  return "/media/" + name.split("/").map(encodeURIComponent).join("/");
+  return "media/" + name.split("/").map(encodeURIComponent).join("/");
 }
 
 function audioSrc(name) {
   const url = resolve(name);
-  if (!url.startsWith("/media/")) return Promise.resolve(url);
+  if (!url.startsWith("media/")) return Promise.resolve(url);
   if (!blobCache.has(url)) {
     blobCache.set(
       url,
@@ -212,7 +212,7 @@ async function initSetup() {
   const select = $("#quiz-select");
   select.innerHTML = `<option value="">Hämtar quizlistan…</option>`;
   try {
-    const res = await fetch("/api/config");
+    const res = await fetch(api("/api/config"));
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const cfg = await res.json();
     $("#pw-field").classList.toggle("hidden", !cfg.passwordRequired);
@@ -271,7 +271,7 @@ async function createGame(e) {
   }
   $("#create-btn").disabled = true;
   try {
-    const res = await fetch("/api/create", {
+    const res = await fetch(api("/api/create"), {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ password: $("#pw").value, quiz, quizId }),
@@ -384,6 +384,10 @@ function pointsBadge(item) {
 const eqBlock = () =>
   `<div class="music"><div class="eq ${audio.paused ? "" : "playing"}"><i></i><i></i><i></i><i></i><i></i></div><span>🎵 Lyssna!</span></div>`;
 /** Julscen medan låten spelas (se scenes.js), eller en enkel equalizer om scenen är avstängd. */
+/** Deltagarsidans adress: samma mapp som värdsidan, oavsett server eller webbhotell. */
+const joinBase = () => new URL(".", location.href).href;
+const joinAddress = () => joinBase().replace(/^https?:\/\//, "").replace(/\/$/, "");
+
 const musicBlock = (item, index) => sceneHtml(item.audio.scene, index) || eqBlock();
 
 function stageHtml(s) {
@@ -393,12 +397,12 @@ function stageHtml(s) {
       return `
         <div class="lobby">
           <div class="join-info">
-            <div>Gå till <span class="url">${esc(location.host)}</span></div>
+            <div>Gå till <span class="url">${esc(joinAddress())}</span></div>
             <div>och skriv in spelkoden</div>
             <div class="pin">${formatPin(s.pin)}</div>
             <div class="muted">…eller skanna QR-koden med mobilkameran</div>
           </div>
-          <div class="qr"><img src="/api/qr/${s.pin}.svg?origin=${encodeURIComponent(location.origin)}" alt="QR-kod till spelet"></div>
+          <div class="qr"><img src="${api(`/api/qr/${s.pin}.svg`)}?base=${encodeURIComponent(joinBase())}" alt="QR-kod till spelet"></div>
         </div>
         <div class="players-area" style="max-height:34vh">
           <div class="players-head" id="lobby-count"></div>

@@ -4,6 +4,11 @@
 
 const FINAL_CODES = new Set([4001, 4003, 4004]);
 
+/** Quizserverns adress (se config.js). Tom = samma server som sidan. */
+export const SERVER = String(window.LIVEQUIZ_SERVER || "").trim().replace(/\/+$/, "");
+/** Adress till serverns API, t.ex. api("/api/config"). */
+export const api = (path) => SERVER + path;
+
 export function connect({ pin, role, onOpen, onMessage, onStatus }) {
   let ws = null;
   let retry = 0;
@@ -14,8 +19,10 @@ export function connect({ pin, role, onOpen, onMessage, onStatus }) {
 
   function open() {
     clearTimeout(retryTimer);
-    const proto = location.protocol === "https:" ? "wss" : "ws";
-    const sock = new WebSocket(`${proto}://${location.host}/ws/${pin}?role=${role}`);
+    const base = SERVER
+      ? SERVER.replace(/^http/, "ws")
+      : `${location.protocol === "https:" ? "wss" : "ws"}://${location.host}`;
+    const sock = new WebSocket(`${base}/ws/${pin}?role=${role}`);
     ws = sock;
 
     sock.onopen = () => {

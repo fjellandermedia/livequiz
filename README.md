@@ -112,6 +112,21 @@ server {
 
 Raderna för WebSockets är nödvändiga. Utan dem kan deltagarna inte ansluta till spelet. Vanliga webbhotell utan egen nginx eller Apache klarar oftast inte att skicka vidare WebSockets. Använd då Cloudflare-varianten ovan.
 
+### Sidorna på ett vanligt webbhotell
+
+Ett vanligt webbhotell kan inte köra själva spelet, men det kan visa sidorna. Spelet körs då på Cloudflare-Workern i bakgrunden, och deltagarna ser bara din adress.
+
+1. Publicera Workern på Cloudflare som ovan och notera adressen, till exempel `https://livequiz.dittnamn.workers.dev`.
+2. Bygg filerna till webbhotellet:
+   ```bash
+   node scripts/webbhotell.mjs https://livequiz.dittnamn.workers.dev
+   ```
+   Det skapar mappen `webbhotell/` och `livequiz-webbhotell.zip`. Musik i `privat/media/` följer med, så du behöver inte välja filerna på värdsidan.
+3. Ladda upp innehållet till webbhotellet, gärna i en egen mapp, till exempel `dindomän.se/quiz/`.
+4. Öppna `dindomän.se/quiz/host.html`. QR-koden och adressen på storskärmen pekar då på `dindomän.se/quiz/`.
+
+Det enda som skiljer filerna från dem i `public/` är `config.js`, som talar om var servern finns. Uppdaterar du quizet räcker det att Workern publiceras på nytt. Sidorna på webbhotellet behöver bara laddas upp igen om själva sidorna eller mediefilerna har ändrats.
+
 ### Värdlösenord (rekommenderas)
 
 Utan lösenord kan vem som helst som hittar `/host` skapa egna spel. Det påverkar inte ditt spel, men lägg ändå till ett lösenord:

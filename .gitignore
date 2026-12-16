@@ -4,3 +4,5 @@ node_modules/
 # Lägg ditt riktiga quiz och dina låtar här: mappen skickas aldrig till GitHub.
 privat/
 src/quizzes.gen.ts
+webbhotell/
+livequiz-webbhotell.zip
