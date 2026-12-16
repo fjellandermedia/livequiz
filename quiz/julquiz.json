@@ -14,50 +14,242 @@
     {
       "type": "choice",
       "question": "Vilken av dessa är INTE en av jultomtens renar?",
-      "options": ["Vixen", "Cupid", "Chaser", "Comet"],
+      "options": [
+        "Vixen",
+        "Cupid",
+        "Chaser",
+        "Comet"
+      ],
       "answer": "Chaser"
     },
     {
       "type": "choice",
       "question": "Hur många hela tegelstenar krävs för att fylla det tomma utrymmet och färdigställa muren?",
       "image": "tegel.svg",
-      "options": ["8", "9", "10", "11"],
+      "options": [
+        "8",
+        "9",
+        "10",
+        "11"
+      ],
       "answer": "10",
       "time": 30
     },
     {
       "type": "choice",
       "question": "Vart är familjen på väg när Kevin blir kvarglömd i filmen \"Ensam hemma\"?",
-      "options": ["Paris", "London", "New York", "Rom"],
+      "options": [
+        "Paris",
+        "London",
+        "New York",
+        "Rom"
+      ],
       "answer": "Paris"
     },
     {
       "type": "choice",
       "question": "Om NATUR skrivs så här i punktskrift – vad står det då på den nedre raden?",
       "image": "punktskrift.svg",
-      "options": ["TUREN", "RUTAN", "LAGEN", "NUDEL"],
+      "options": [
+        "TUREN",
+        "RUTAN",
+        "LAGEN",
+        "NUDEL"
+      ],
       "answer": "RUTAN",
       "time": 45
     },
     {
       "type": "choice",
       "question": "Varifrån kom helgonet Lucia, som vi firar den 13 december?",
-      "options": ["Grekland", "Spanien", "Sverige", "Sicilien"],
+      "options": [
+        "Grekland",
+        "Spanien",
+        "Sverige",
+        "Sicilien"
+      ],
       "answer": "Sicilien"
     },
     {
       "type": "choice",
       "question": "Hur många pilar finns det i bilden?",
       "image": "pilar.svg",
-      "options": ["12", "16", "20", "24"],
+      "options": [
+        "12",
+        "16",
+        "20",
+        "24"
+      ],
       "answer": "24",
       "time": 40
     },
     {
       "type": "choice",
       "question": "I Japan har det blivit en jultradition att äta mat från en viss snabbmatskedja. Vilken?",
-      "options": ["KFC", "McDonald's", "Subway", "Pizza Hut"],
+      "options": [
+        "KFC",
+        "McDonald's",
+        "Subway",
+        "Pizza Hut"
+      ],
       "answer": "KFC"
+    },
+    {
+      "type": "slide",
+      "title": "Musikrundan 🎵",
+      "text": "Lyssna och skriv vem som sjunger!"
+    },
+    {
+      "type": "text",
+      "question": "Vem sjunger?",
+      "audio": {
+        "src": "musik1.mp3",
+        "start": 0,
+        "duration": 30
+      },
+      "accept": [
+        "Ariana Grande",
+        "Ariana",
+        "Arianna Grande",
+        "Ariane Grande",
+        "Adriana Grande",
+        "Ariana Grandé",
+        "Arianna Grandé",
+        "Ariana Grandee",
+        "Ariana Grand",
+        "Arianna Grand",
+        "Ariana Grandi",
+        "Arianna Grandi",
+        "Ariena Grande",
+        "Arjana Grande",
+        "Aryana Grande",
+        "Ariyana Grande",
+        "Arianah Grande",
+        "Arianna",
+        "Ariane",
+        "Aryana",
+        "Arjana",
+        "Ariyana"
+      ],
+      "time": 40
+    },
+    {
+      "type": "choice",
+      "question": "Vilket år släpptes Ariana Grandes \"Santa Tell Me\"?",
+      "audio": {
+        "src": "musik1.mp3",
+        "start": 0,
+        "duration": 20
+      },
+      "options": [
+        "2011",
+        "2014",
+        "2017",
+        "2020"
+      ],
+      "answer": "2014"
+    },
+    {
+      "type": "text",
+      "question": "Vem sjunger?",
+      "audio": {
+        "src": "musik2.mp3",
+        "start": 0,
+        "duration": 30
+      },
+      "accept": [
+        "Michael Bublé",
+        "Bublé",
+        "Michael Buble",
+        "Micheal Buble",
+        "Michael Bubble",
+        "Micheal Bubble",
+        "Mikael Bublé",
+        "Mikael Buble",
+        "Mikael Bubble",
+        "Michel Buble",
+        "Michel Bubble",
+        "Mickael Buble",
+        "Mickael Bubble",
+        "Mikkel Buble",
+        "Maikel Buble",
+        "Maikel Bubble",
+        "Michael Bublee",
+        "Michael Boublé",
+        "Michael Bublay",
+        "Michael Bubley",
+        "Michael Bubel",
+        "Michael Bubbel",
+        "Mikael Bubbel",
+        "Bubble",
+        "Bublee",
+        "Bubley",
+        "Bublay",
+        "Boublé",
+        "Bubbel",
+        "Bubel",
+        "Buble"
+      ],
+      "time": 40
+    },
+    {
+      "type": "choice",
+      "question": "Vilket årtionde släpptes originalet till \"It's Beginning to Look a Lot Like Christmas\"?",
+      "audio": {
+        "src": "musik2.mp3",
+        "start": 0,
+        "duration": 20
+      },
+      "options": [
+        "40-tal",
+        "50-tal",
+        "60-tal",
+        "70-tal"
+      ],
+      "answer": "50-tal"
+    },
+    {
+      "type": "text",
+      "question": "Vem sjunger?",
+      "audio": {
+        "src": "musik3.mp3",
+        "start": 0,
+        "duration": 30
+      },
+      "accept": [
+        "Just D",
+        "Just-D",
+        "Just Dee",
+        "Just Di",
+        "Just De",
+        "Just Dé",
+        "Jus D",
+        "Jusst D",
+        "Juste D",
+        "Jast D",
+        "Jöst D",
+        "Just T",
+        "Just Dj",
+        "Jsut D",
+        "Just The D"
+      ],
+      "time": 40
+    },
+    {
+      "type": "choice",
+      "question": "Vilket år släpptes Just D:s \"Juligen\"?",
+      "audio": {
+        "src": "musik3.mp3",
+        "start": 0,
+        "duration": 20
+      },
+      "options": [
+        "1988",
+        "1991",
+        "1994",
+        "1997"
+      ],
+      "answer": "1991"
     }
   ]
 }
