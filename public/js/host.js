@@ -209,8 +209,12 @@ function flash(el) {
 // ================= Startsida =================
 
 async function initSetup() {
+  const select = $("#quiz-select");
+  select.innerHTML = `<option value="">Hämtar quizlistan…</option>`;
   try {
-    const cfg = await fetch("/api/config").then((r) => r.json());
+    const res = await fetch("/api/config");
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const cfg = await res.json();
     $("#pw-field").classList.toggle("hidden", !cfg.passwordRequired);
     // Visa ditt eget quiz först och exempelquizet sist.
     const quizzes = [...cfg.quizzes].sort((a, b) => (a.id === "example") - (b.id === "example") || a.title.localeCompare(b.title, "sv"));
@@ -220,8 +224,10 @@ async function initSetup() {
           `<option value="${esc(q.id)}">${esc(q.title)} – ${q.errors ? "⚠ innehåller fel" : `${q.questions} frågor`} (${esc(q.id)}.json)</option>`,
       )
       .join("");
-  } catch {
-    /* ignorera */
+    if (!quizzes.length) select.innerHTML = `<option value="">Inga quiz hittades i quiz-mappen</option>`;
+  } catch (e) {
+    // Visa felet i stället för en tom lista, så att det går att förstå vad som hänt.
+    select.innerHTML = `<option value="">⚠ Kunde inte hämta quizlistan (${esc(e.message || "nätverksfel")}). Ladda om sidan.</option>`;
   }
   const saved = JSON.parse(localStorage.getItem(HOST_KEY) || "null");
   if (saved?.pin) {
