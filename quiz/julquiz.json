@@ -1,7 +1,7 @@
 {
   "title": "Julquiz",
   "settings": {
-    "time": 20,
+    "time": 15,
     "readTime": 3,
     "scoreboardEvery": 1
   },
@@ -21,7 +21,7 @@
         "Comet"
       ],
       "answer": "Chaser",
-      "time": 20
+      "time": 15
     },
     {
       "type": "choice",
@@ -34,7 +34,7 @@
         "11"
       ],
       "answer": "10",
-      "time": 30
+      "time": 15
     },
     {
       "type": "text",
@@ -42,7 +42,7 @@
       "audio": {
         "src": "musik1.mp3",
         "start": 0,
-        "duration": 30,
+        "duration": 20,
         "scene": "gran"
       },
       "accept": [
@@ -69,7 +69,7 @@
         "Arjana",
         "Ariyana"
       ],
-      "time": 30
+      "time": 20
     },
     {
       "type": "choice",
@@ -87,7 +87,7 @@
         "2020"
       ],
       "answer": "2014",
-      "time": 30
+      "time": 20
     },
     {
       "type": "choice",
@@ -99,7 +99,7 @@
         "Rom"
       ],
       "answer": "Paris",
-      "time": 20
+      "time": 15
     },
     {
       "type": "choice",
@@ -112,7 +112,7 @@
         "NUDEL"
       ],
       "answer": "RUTAN",
-      "time": 30
+      "time": 15
     },
     {
       "type": "text",
@@ -120,7 +120,7 @@
       "audio": {
         "src": "musik2.mp3",
         "start": 0,
-        "duration": 30,
+        "duration": 20,
         "scene": "vinyl"
       },
       "accept": [
@@ -156,7 +156,7 @@
         "Bubel",
         "Buble"
       ],
-      "time": 30
+      "time": 20
     },
     {
       "type": "choice",
@@ -174,7 +174,7 @@
         "70-tal"
       ],
       "answer": "50-tal",
-      "time": 30
+      "time": 20
     },
     {
       "type": "choice",
@@ -186,7 +186,7 @@
         "Sicilien"
       ],
       "answer": "Sicilien",
-      "time": 20
+      "time": 15
     },
     {
       "type": "choice",
@@ -199,7 +199,7 @@
         "24"
       ],
       "answer": "24",
-      "time": 30
+      "time": 15
     },
     {
       "type": "text",
@@ -207,7 +207,7 @@
       "audio": {
         "src": "musik3.mp3",
         "start": 0,
-        "duration": 30,
+        "duration": 20,
         "scene": "kulor"
       },
       "accept": [
@@ -227,7 +227,7 @@
         "Jsut D",
         "Just The D"
       ],
-      "time": 30
+      "time": 20
     },
     {
       "type": "choice",
@@ -245,7 +245,7 @@
         "1997"
       ],
       "answer": "1991",
-      "time": 30
+      "time": 20
     },
     {
       "type": "choice",
@@ -257,7 +257,7 @@
         "Pizza Hut"
       ],
       "answer": "KFC",
-      "time": 20
+      "time": 15
     },
     {
       "type": "slide",
@@ -278,7 +278,7 @@
         "Birger"
       ],
       "answer": "Carl",
-      "time": 45,
+      "time": 30,
       "points": 2
     },
     {
