@@ -3,7 +3,15 @@
   "settings": {
     "time": 15,
     "readTime": 3,
-    "scoreboardEvery": 1
+    "scoreboardEvery": 1,
+    "backgroundMusic": {
+      "src": "lounge.mp3",
+      "volume": 0.35
+    },
+    "endMusic": {
+      "src": "fanfar.mp3",
+      "volume": 1
+    }
   },
   "questions": [
     {

@@ -218,6 +218,8 @@ Bra att veta:
 | `autoReveal` | true | Visa svaret direkt när alla anslutna har svarat. |
 | `showQuestionOnPhones` | true | Visa frågetexten på mobilerna, inte bara på storskärmen. |
 | `maxPlayers` | 300 | Max antal deltagare. |
+| `backgroundMusic` | – | Musik som loopar svagt medan deltagarna läser och svarar, t.ex. `{ "src": "lounge.mp3", "volume": 0.35 }`. Den tonas ut vid facit, tystnar på frågor med eget ljud och fortsätter där den slutade nästa gång. |
+| `endMusic` | – | Spelas en gång när slutresultatet visas, t.ex. `{ "src": "fanfar.mp3" }`. Tryck **R** för att spela den igen. |
 
 ### Kontrollera quizet
 

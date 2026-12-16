@@ -64,6 +64,10 @@ export interface QuizSettings {
   /** Visa frågetexten på deltagarnas telefoner. */
   showQuestionOnPhones: boolean;
   maxPlayers: number;
+  /** Musik som loopar svagt medan deltagarna svarar på frågor utan eget ljud. */
+  backgroundMusic?: AudioSpec;
+  /** Spelas en gång när slutresultatet visas (t.ex. en fanfar). */
+  endMusic?: AudioSpec;
 }
 
 export interface Quiz {
@@ -157,6 +161,10 @@ export function parseQuiz(raw: unknown): { quiz?: Quiz; errors: string[] } {
     showQuestionOnPhones: bool(s.showQuestionOnPhones, DEFAULT_SETTINGS.showQuestionOnPhones, "settings.showQuestionOnPhones", errors),
     maxPlayers: num(s.maxPlayers, DEFAULT_SETTINGS.maxPlayers, 1, 2000, "settings.maxPlayers", errors),
   };
+  const bg = audio(s.backgroundMusic, "settings.backgroundMusic", errors);
+  if (bg) settings.backgroundMusic = bg;
+  const endMusic = audio(s.endMusic, "settings.endMusic", errors);
+  if (endMusic) settings.endMusic = endMusic;
 
   const list = raw.questions;
   if (!Array.isArray(list) || list.length === 0) {
@@ -256,6 +264,9 @@ export function parseQuiz(raw: unknown): { quiz?: Quiz; errors: string[] } {
 /** Alla lokala mediefiler (inte URL:er) som quizet refererar till. */
 export function mediaFiles(quiz: Quiz): string[] {
   const out = new Set<string>();
+  for (const m of [quiz.settings.backgroundMusic?.src, quiz.settings.endMusic?.src]) {
+    if (m && !/^https?:\/\//i.test(m)) out.add(m);
+  }
   for (const it of quiz.items) {
     for (const m of [it.image, it.audio?.src]) {
       if (m && !/^https?:\/\//i.test(m)) out.add(m);

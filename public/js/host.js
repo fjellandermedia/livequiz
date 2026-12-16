@@ -201,7 +201,97 @@ function fadeOut(token) {
   }, 100);
 }
 
+// ---------- Bakgrundsmusik och slutmusik (settings.backgroundMusic / settings.endMusic) ----------
+
+const bgAudio = new Audio();
+bgAudio.loop = true;
+bgAudio.preload = "auto";
+const endAudio = new Audio();
+endAudio.preload = "auto";
+let bgSrcName = null;
+let bgFadeTimer = null;
+let endKey = null;
+
+/** Tonar en ljudspelare mot en volym; pausar den när den når noll. */
+function fadeTo(el, target, ms, done) {
+  clearInterval(el._fade);
+  const start = el.volume;
+  const steps = Math.max(1, Math.round(ms / 50));
+  let i = 0;
+  el._fade = setInterval(() => {
+    i++;
+    el.volume = Math.max(0, Math.min(1, start + ((target - start) * i) / steps));
+    if (i >= steps) {
+      clearInterval(el._fade);
+      if (target === 0) el.pause();
+      done?.();
+    }
+  }, 50);
+}
+
+async function loadInto(el, name) {
+  const direct = resolve(name);
+  el.src = blobBlocked ? direct : await audioSrc(name);
+  el.onerror = () => {
+    // Webbhotell som förbjuder blob:-adresser: spela filen direkt.
+    if (el.src.startsWith("blob:") && direct !== el.src) {
+      blobBlocked = true;
+      el.src = direct;
+    }
+  };
+}
+
+async function setBackground(on, spec) {
+  if (!on || !spec) {
+    if (!bgAudio.paused) fadeTo(bgAudio, 0, 900);
+    return;
+  }
+  if (bgSrcName !== spec.src) {
+    bgSrcName = spec.src;
+    await loadInto(bgAudio, spec.src);
+    if (spec.start) bgAudio.currentTime = spec.start;
+  }
+  bgAudio.muted = muted;
+  if (bgAudio.paused) {
+    bgAudio.volume = 0;
+    bgAudio.play().catch(() => {});
+  }
+  // Fortsätter där den slutade förra gången, så att det inte blir samma början varje fråga.
+  fadeTo(bgAudio, spec.volume ?? 0.4, 1200);
+}
+
+async function playEndMusic(spec) {
+  await loadInto(endAudio, spec.src);
+  endAudio.volume = spec.volume ?? 1;
+  endAudio.muted = muted;
+  if (spec.start) endAudio.currentTime = spec.start;
+  endAudio.play().catch(() => flash($("#replay-btn")));
+}
+
+function handleMusic(s) {
+  const st = s.settings || {};
+  const item = s.item;
+  // Bakgrundsmusik medan man läser och svarar, men bara på frågor utan eget ljud.
+  const bgOn =
+    !!st.backgroundMusic &&
+    ["intro", "question"].includes(s.phase) &&
+    item &&
+    item.type !== "slide" &&
+    !item.audio;
+  setBackground(bgOn, st.backgroundMusic);
+
+  const key = s.phase === "end" ? `end:${s.pin}` : null;
+  if (key && key !== endKey && st.endMusic) {
+    endKey = key;
+    playEndMusic(st.endMusic);
+  } else if (!key && endKey) {
+    endKey = null;
+    endAudio.pause();
+  }
+}
+
 function handleAudio(s) {
+  handleMusic(s);
   const item = s.item;
   const a = item?.audio;
   const active = a && (item.type === "slide" ? s.phase === "slide" : s.phase === "question" || s.phase === "reveal");
@@ -370,7 +460,7 @@ function render() {
   next.classList.toggle("hidden", !s.next);
   next.textContent = s.phase === "lobby" ? "▶ Starta quiz" : NEXT_LABEL[s.next] || "Nästa ▶";
   $("#skip-btn").classList.toggle("hidden", !["intro", "question"].includes(s.phase));
-  $("#replay-btn").classList.toggle("hidden", !s.item?.audio);
+  $("#replay-btn").classList.toggle("hidden", !(s.item?.audio || (s.phase === "end" && s.settings?.endMusic)));
   $("#end-btn").classList.toggle("hidden", s.phase === "end" || s.phase === "lobby");
 
   // Scen
@@ -606,12 +696,16 @@ setInterval(tick, 100);
 
 const sendNext = () => state?.next && conn?.send({ t: "next", phase: state.phase, index: state.index });
 const sendSkip = () => conn?.send({ t: "skip" });
-const replay = () => state?.item?.audio && playAudio(state.item.audio);
+const replay = () => {
+  if (state?.phase === "end" && state.settings?.endMusic) return playEndMusic(state.settings.endMusic);
+  if (state?.item?.audio) playAudio(state.item.audio);
+};
 const toggleFs = () =>
   document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.().catch(() => {});
 const toggleMute = () => {
   muted = !muted;
   audio.muted = muted;
+  bgAudio.muted = endAudio.muted = muted;
   $("#mute-btn").textContent = muted ? "🔇 Ljud av" : "🔊 Ljud på";
 };
 
