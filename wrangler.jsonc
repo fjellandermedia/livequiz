@@ -3,6 +3,11 @@
   "name": "livequiz",
   "main": "src/index.ts",
   "compatibility_date": "2025-11-01",
+  // Bakar in alla quizfiler i quiz/ så att de kan väljas på värdsidan.
+  "build": {
+    "command": "node scripts/gen-quizzes.mjs",
+    "watch_dir": ["src", "quiz"]
+  },
   // Webbsidorna i public/ serveras direkt; allt annat (/api, /ws) går till Workern.
   "assets": {
     "directory": "./public",

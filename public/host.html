@@ -29,11 +29,11 @@
       <div class="field">
         <label>Quiz</label>
         <div class="radio-row">
-          <label><input type="radio" name="src" value="file" checked> Egen quizfil (.json)</label>
-          <label><input type="radio" name="src" value="example"> Exempelquizet</label>
+          <label><input type="radio" name="src" value="repo" checked> Från quiz-mappen i repot</label>
+          <label><input type="radio" name="src" value="file"> Ladda upp en quizfil (.json)</label>
         </div>
+        <select id="quiz-select"></select>
         <input type="file" id="quiz-file" accept=".json,application/json">
-        <p class="muted" style="margin:.4em 0 0;font-size:.9rem">Quizfilen laddas upp till spelet när du skapar det. Den behöver inte ligga i GitHub-repot.</p>
       </div>
       <div class="field">
         <label>Mediefiler från din dator (valfritt)</label>
@@ -41,7 +41,7 @@
           <label class="btn secondary small">Välj mapp…<input type="file" class="media-input" webkitdirectory multiple hidden></label>
           <label class="btn secondary small">Välj filer…<input type="file" class="media-input" multiple accept="audio/*,image/*,video/*" hidden></label>
         </div>
-        <p class="muted media-summary" style="margin:.4em 0 0;font-size:.9rem">Bilder och ljud som quizet refererar till med filnamn. De spelas upp härifrån och laddas aldrig upp.</p>
+        <p class="muted media-summary" style="margin:.4em 0 0;font-size:.9rem">Behövs bara för bilder och ljud som inte ligger i <code>public/media/</code> i repot. Filerna spelas upp härifrån och laddas aldrig upp.</p>
       </div>
       <div class="error hidden" id="create-error"></div>
       <button class="btn big" type="submit" id="create-btn">Skapa spel</button>

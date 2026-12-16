@@ -7,7 +7,7 @@
   "scripts": {
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "node scripts/gen-quizzes.mjs && tsc --noEmit",
     "check-quiz": "node scripts/check-quiz.mjs",
     "loadtest": "node scripts/loadtest.mjs",
     "types": "wrangler types"

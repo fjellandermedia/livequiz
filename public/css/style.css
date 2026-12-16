@@ -51,7 +51,8 @@ button { cursor: pointer; }
   width: 100%; padding: .8em 1em; border-radius: 10px; border: 2px solid transparent;
   background: #fff; color: #1b1640; font-size: 1.15rem;
 }
-.field input:focus { outline: none; border-color: var(--accent); }
+.field input:focus, .field select:focus { outline: none; border-color: var(--accent); }
+.field select { width: 100%; padding: .7em 1em; border-radius: 10px; border: 2px solid transparent; background: #fff; color: #1b1640; font-size: 1.1rem; }
 
 .error { background: rgba(229,72,77,.18); border: 1px solid var(--bad); color: #ffd4d5; border-radius: 10px; padding: .7em 1em; margin: .8em 0; text-align: left; }
 .error ul { margin: .4em 0 0; padding-left: 1.2em; }
@@ -126,7 +127,7 @@ button { cursor: pointer; }
 .host.presenting footer { opacity: .15; transition: opacity .3s; }
 .host.presenting footer:hover { opacity: 1; }
 
-.setup { max-width: 720px; margin: 4vh auto; padding: 0 1rem; width: 100%; overflow: auto; }
+.setup { max-width: 720px; margin: 0 auto; padding: 4vh 1rem; width: 100%; overflow: auto; }
 .setup .card { margin-bottom: 1rem; }
 .setup h1 { margin-top: 0; }
 .radio-row { display: flex; gap: 1.2rem; flex-wrap: wrap; margin: .3em 0 .8em; }

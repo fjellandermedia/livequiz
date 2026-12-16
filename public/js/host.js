@@ -210,6 +210,14 @@ async function initSetup() {
   try {
     const cfg = await fetch("/api/config").then((r) => r.json());
     $("#pw-field").classList.toggle("hidden", !cfg.passwordRequired);
+    // Visa ditt eget quiz först och exempelquizet sist.
+    const quizzes = [...cfg.quizzes].sort((a, b) => (a.id === "example") - (b.id === "example") || a.title.localeCompare(b.title, "sv"));
+    $("#quiz-select").innerHTML = quizzes
+      .map(
+        (q) =>
+          `<option value="${esc(q.id)}">${esc(q.title)} – ${q.errors ? "⚠ innehåller fel" : `${q.questions} frågor`} (${esc(q.id)}.json)</option>`,
+      )
+      .join("");
   } catch {
     /* ignorera */
   }
@@ -223,8 +231,11 @@ async function initSetup() {
     localStorage.removeItem(HOST_KEY);
     $("#resume-card").classList.add("hidden");
   };
-  const syncSrc = () =>
-    $("#quiz-file").classList.toggle("hidden", document.querySelector("input[name=src]:checked").value !== "file");
+  const syncSrc = () => {
+    const src = document.querySelector("input[name=src]:checked").value;
+    $("#quiz-file").classList.toggle("hidden", src !== "file");
+    $("#quiz-select").classList.toggle("hidden", src !== "repo");
+  };
   document.querySelectorAll("input[name=src]").forEach((r) => r.addEventListener("change", syncSrc));
   syncSrc();
   $("#create-form").addEventListener("submit", createGame);
@@ -240,9 +251,10 @@ async function createGame(e) {
   e.preventDefault();
   $("#create-error").classList.add("hidden");
   let quiz;
+  const quizId = $("#quiz-select").value;
   if (document.querySelector("input[name=src]:checked").value === "file") {
     const file = $("#quiz-file").files[0];
-    if (!file) return showCreateError("Välj en quizfil, eller välj exempelquizet.");
+    if (!file) return showCreateError("Välj en quizfil att ladda upp.");
     try {
       quiz = JSON.parse(await file.text());
     } catch (err) {
@@ -254,7 +266,7 @@ async function createGame(e) {
     const res = await fetch("/api/create", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ password: $("#pw").value, quiz }),
+      body: JSON.stringify({ password: $("#pw").value, quiz, quizId }),
     });
     const data = await res.json();
     if (!res.ok) return showCreateError(data.error || "Något gick fel.", data.details);

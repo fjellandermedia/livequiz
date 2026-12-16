@@ -32,7 +32,7 @@ Ett quiz med ett par hundra deltagare ryms med god marginal i Cloudflares gratis
 | Storskärm och kontroller | Värden, på datorn kopplad till projektor och högtalare | `https://<din-adress>/host` |
 | Svara | Deltagarna, på mobilen | `https://<din-adress>/` (eller QR-koden) |
 
-1. Öppna `/host`, välj din quizfil (och mappen med musik och bilder) och klicka på **Skapa spel**.
+1. Öppna `/host`, välj ditt quiz i listan och klicka på **Skapa spel**.
 2. Deltagarna skannar QR-koden eller går till adressen och skriver in PIN-koden.
 3. Tryck **Mellanslag** (eller klicka på *Nästa*) för att gå vidare. En presentationsfjärrkontroll fungerar också.
 
@@ -95,11 +95,13 @@ npx wrangler secret put HOST_PASSWORD
 
 ## 2. Skriv ditt quiz
 
-Ett quiz är en JSON-fil. Utgå från [`quiz/example.json`](quiz/example.json).
+Ett quiz är en JSON-fil. Kopiera [`quiz/example.json`](quiz/example.json), till exempel till `quiz/julquiz.json`, och lägg bilder och ljud i `public/media/`.
+När du pushar till `main` publiceras quizet, och det går att välja i listan på värdsidan. Varje `.json`-fil i `quiz/` blir ett eget quiz.
 
-> ⚠️ **Det här repot är publikt.** Lägg inte ditt riktiga quiz eller din musik i repot, för då kan deltagarna hitta svaren.
-> Lägg filerna i mappen `privat/` (den skickas aldrig till GitHub) eller någon annanstans på datorn. Quizfilen laddas upp
-> när du skapar spelet, och musiken spelas direkt från din dator.
+Bra att veta:
+- Allt i repot syns för alla som hittar det, även facit. Själva quizsidan visar däremot aldrig svaren för deltagarna förrän frågan är slut.
+- Sätt ett **värdlösenord** (se ovan). Annars kan vem som helst öppna `/host`, starta ditt quiz och se svaren.
+- Vill du hålla något utanför repot kan du ladda upp en quizfil direkt på värdsidan, och spela musik från din egen dator (se avsnitt 3). Mappen `privat/` skickas aldrig till GitHub.
 
 ```json
 {
@@ -169,22 +171,29 @@ Ett quiz är en JSON-fil. Utgå från [`quiz/example.json`](quiz/example.json).
 ### Kontrollera quizet
 
 ```bash
+npm run check-quiz
+```
+
+Kommandot kontrollerar alla quizfiler i `quiz/`. Det visar fel med frågenummer, räknar frågorna, uppskattar speltiden och kontrollerar att alla musik- och bildfiler finns i `public/media/`.
+Samma kontroll körs i GitHub Actions vid varje push, och när du skapar ett spel. Vill du kontrollera en fil utanför repot:
+
+```bash
 npm run check-quiz -- privat/mitt-quiz.json privat/media
 ```
 
-Kommandot visar fel med frågenummer, räknar frågorna, uppskattar speltiden och kontrollerar att alla musik- och bildfiler finns i mappen.
-Samma kontroll görs när du laddar upp quizet på värdsidan.
-
 ## 3. Musik och bilder
 
-En mediefil kan ligga på tre ställen. Värdsidan letar i den här ordningen:
+I quizfilen anger du bara filnamnet, till exempel `"audio": "lat07.mp3"`. Filen kan ligga på tre ställen, och värdsidan letar i den här ordningen:
 
-1. **Lokalt på värddatorn (rekommenderas för musik).** Klicka på *Välj mapp…* på värdsidan. Filerna spelas direkt från datorn, laddas aldrig upp och startar utan fördröjning. Panelen *📁 Media* visar ✓ eller ✗ för varje fil, så att du ser om något saknas.
-2. **I `public/media/`** i repot. Då ligger filen på servern. Passar bilder och ljud som får vara publika.
+1. **Lokalt på värddatorn.** Klicka på *Välj mapp…* på värdsidan. Filerna spelas direkt från datorn och laddas aldrig upp.
+2. **I `public/media/` i repot.** Det är det enklaste: filen publiceras med sidan och hittas automatiskt. Värdsidan hämtar ljudet i förväg, så uppspelningen startar direkt.
 3. **En `https://`-adress** till en bild någon annanstans.
 
+Panelen *📁 Media* på värdsidan visar ✓ eller ✗ för varje fil, så att du ser om något saknas.
+
 Tips:
-- MP3 fungerar i alla webbläsare. Ge filerna neutrala namn som `lat07.mp3`, inte `abba-waterloo.mp3`.
+- MP3 fungerar i alla webbläsare. En fil får vara högst 25 MB. Ge filerna neutrala namn som `lat07.mp3`, inte `abba-waterloo.mp3`.
+- Kommersiell musik i ett publikt repo kan leda till att rättighetshavare begär att GitHub tar bort filerna. Blir det ett problem kan du göra repot privat eller spela musiken från datorn.
 - Bilder visas bara på storskärmen. Mobilerna visar texten "Titta på storskärmen" och svarsknapparna, så att 100 telefoner inte behöver ladda ner bilder över lokalens wifi.
 - Om du laddar om värdsidan behöver du välja mediemappen igen. Spelet i sig fortsätter som vanligt.
 
@@ -247,6 +256,7 @@ npm run loadtest -- --url https://livequiz.<ditt-konto>.workers.dev --pin 123456
 ```
 
 - `src/index.ts`: Workern. Skapar spel (`POST /api/create`), routar WebSockets (`/ws/<pin>`), ritar QR-koden och serverar webbsidorna.
+- `scripts/gen-quizzes.mjs`: bakar in alla filer i `quiz/` i Workern. Wrangler kör det automatiskt vid `dev` och `deploy`.
 - `src/room.ts`: spelmotorn, en Durable Object per spel. Den använder Cloudflares hibernation-API, så att objektet kan sova mellan meddelanden utan att anslutningarna bryts.
 - `src/quiz.ts`: quizformatet med validering, poängräkning och rättning av fritextsvar.
 - `public/`: deltagarsidan (`index.html`) och värdsidan (`host.html`), i vanlig HTML, CSS och JS utan byggsteg.

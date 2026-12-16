@@ -1,5 +1,5 @@
 import qrcode from "qrcode-generator";
-import exampleQuiz from "../quiz/example.json";
+import { QUIZZES } from "./quizzes.gen.ts";
 import { parseQuiz } from "./quiz.ts";
 
 export { QuizRoom } from "./room.ts";
@@ -32,7 +32,14 @@ async function createGame(request: Request, env: Env): Promise<Response> {
   }
   if (!(await passwordOk(env, body.password))) return json({ error: "Fel värdlösenord." }, 403);
 
-  const { quiz, errors } = parseQuiz(body.quiz ?? exampleQuiz);
+  // Antingen en uppladdad quizfil, eller namnet på en fil i quiz/-mappen i repot.
+  let raw = body.quiz;
+  if (raw === undefined) {
+    const id = typeof body.quizId === "string" ? body.quizId : "example";
+    if (!Object.hasOwn(QUIZZES, id)) return json({ error: `Hittar inget quiz som heter "${id}".` }, 404);
+    raw = QUIZZES[id];
+  }
+  const { quiz, errors } = parseQuiz(raw);
   if (!quiz) return json({ error: "Quizfilen innehåller fel.", details: errors }, 422);
 
   const hostKey = crypto.randomUUID();
@@ -56,7 +63,19 @@ export default {
     const url = new URL(request.url);
     const path = url.pathname;
 
-    if (path === "/api/config") return json({ passwordRequired: !!env.HOST_PASSWORD });
+    if (path === "/api/config") {
+      // Quizen i repot, med titel och antal frågor (inga svar).
+      const quizzes = Object.entries(QUIZZES).map(([id, raw]) => {
+        const { quiz, errors } = parseQuiz(raw);
+        return {
+          id,
+          title: quiz?.title ?? id,
+          questions: quiz ? quiz.items.filter((i) => i.type !== "slide").length : 0,
+          errors: errors.length,
+        };
+      });
+      return json({ passwordRequired: !!env.HOST_PASSWORD, quizzes });
+    }
 
     if (path === "/api/create") {
       if (request.method !== "POST") return json({ error: "Använd POST." }, 405);

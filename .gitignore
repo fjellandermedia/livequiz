@@ -3,3 +3,4 @@ node_modules/
 .dev.vars
 # Lägg ditt riktiga quiz och dina låtar här: mappen skickas aldrig till GitHub.
 privat/
+src/quizzes.gen.ts
