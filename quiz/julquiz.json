@@ -5,7 +5,7 @@
     "readTime": 3,
     "scoreboardEvery": 1,
     "endMusic": {
-      "src": "fanfar.mp3",
+      "src": "all-i-want-for-christmas.mp3",
       "volume": 1
     }
   },
@@ -271,7 +271,7 @@
       ],
       "answer": "KFC",
       "time": 15,
-      "music": "christmas-eve.mp3"
+      "music": "last-christmas.mp3"
     },
     {
       "type": "slide",
