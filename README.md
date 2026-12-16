@@ -151,7 +151,7 @@ Bra att veta:
 | `options` | choice | 2–6 svarsalternativ. |
 | `answer` | choice | Texten på det rätta alternativet. Är flera rätt anger du en lista: `["A", "B"]`. |
 | `accept` | text | Lista med godkända svar. Stora och små bokstäver, accenter, skiljetecken och mellanslag spelar ingen roll, och små stavfel godkänns (1 fel från 5 tecken, 2 fel från 10). Stäng av toleransen med `"fuzzy": false`. |
-| `title`, `text` | slide | Rubrik och undertext. |
+| `title`, `text` | slide | Rubrik och undertext. En slide med bara `image` (ingen `title`) visas som helskärmsbild, till exempel för en mordgåta eller ett facit. |
 | `image` | alla | Bild som visas på storskärmen: ett filnamn eller en `https://`-adress. |
 | `audio` | alla | Ljud som spelas från värddatorn när frågan startar. Ett filnamn, eller `{ "src": "fil.mp3", "start": 30, "duration": 20, "volume": 0.8 }`, där start och duration anges i sekunder. |
 | `time` | choice, text | Svarstid i sekunder (standard: `settings.time`). |

@@ -396,6 +396,9 @@ function stageHtml(s) {
         </div>`;
 
     case "slide":
+      // En slide med bara en bild (ingen rubrik) visas i helskärm.
+      if (item.image && !item.title)
+        return `<div class="full-image"><img src="${esc(resolve(item.image))}" alt="">${item.audio ? musicBlock() : ""}</div>`;
       return `<div class="center-stage">
         <h1>${esc(item.title)}</h1>
         ${item.text ? `<p>${esc(item.text)}</p>` : ""}

@@ -20,7 +20,8 @@
         "Chaser",
         "Comet"
       ],
-      "answer": "Chaser"
+      "answer": "Chaser",
+      "time": 20
     },
     {
       "type": "choice",
@@ -44,7 +45,8 @@
         "New York",
         "Rom"
       ],
-      "answer": "Paris"
+      "answer": "Paris",
+      "time": 20
     },
     {
       "type": "choice",
@@ -57,7 +59,7 @@
         "NUDEL"
       ],
       "answer": "RUTAN",
-      "time": 45
+      "time": 30
     },
     {
       "type": "choice",
@@ -68,7 +70,8 @@
         "Sverige",
         "Sicilien"
       ],
-      "answer": "Sicilien"
+      "answer": "Sicilien",
+      "time": 20
     },
     {
       "type": "choice",
@@ -81,7 +84,7 @@
         "24"
       ],
       "answer": "24",
-      "time": 40
+      "time": 30
     },
     {
       "type": "choice",
@@ -92,7 +95,8 @@
         "Subway",
         "Pizza Hut"
       ],
-      "answer": "KFC"
+      "answer": "KFC",
+      "time": 20
     },
     {
       "type": "slide",
@@ -131,7 +135,7 @@
         "Arjana",
         "Ariyana"
       ],
-      "time": 40
+      "time": 30
     },
     {
       "type": "choice",
@@ -147,7 +151,8 @@
         "2017",
         "2020"
       ],
-      "answer": "2014"
+      "answer": "2014",
+      "time": 30
     },
     {
       "type": "text",
@@ -190,7 +195,7 @@
         "Bubel",
         "Buble"
       ],
-      "time": 40
+      "time": 30
     },
     {
       "type": "choice",
@@ -206,7 +211,8 @@
         "60-tal",
         "70-tal"
       ],
-      "answer": "50-tal"
+      "answer": "50-tal",
+      "time": 30
     },
     {
       "type": "text",
@@ -233,7 +239,7 @@
         "Jsut D",
         "Just The D"
       ],
-      "time": 40
+      "time": 30
     },
     {
       "type": "choice",
@@ -249,7 +255,33 @@
         "1994",
         "1997"
       ],
-      "answer": "1991"
+      "answer": "1991",
+      "time": 30
+    },
+    {
+      "type": "slide",
+      "image": "mord1.jpg"
+    },
+    {
+      "type": "slide",
+      "image": "mord2.jpg"
+    },
+    {
+      "type": "choice",
+      "question": "Mordgåtan: Vem är mördaren?",
+      "image": "mord3.jpg",
+      "options": [
+        "Ebba",
+        "Carl",
+        "Maj",
+        "Birger"
+      ],
+      "answer": "Carl",
+      "time": 45
+    },
+    {
+      "type": "slide",
+      "image": "mord4.jpg"
     }
   ]
 }

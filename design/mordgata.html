@@ -1,0 +1,200 @@
+<!doctype html>
+<!--
+  Källa till mordgåtans bilder (public/media/mord1.png – mord4.png).
+  Varje <section> är en bild på 1600×900. Bilderna renderas med en headless-webbläsare
+  (se design/README.md), så att texten ser likadan ut oavsett typsnitt på värddatorn.
+-->
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<style>
+  :root {
+    --green: #0f2e22; --green2: #1a4a36; --cream: #f6eddb; --paper: #f3e7cf; --ink: #2a1f16;
+    --gold: #d6b25e; --gold2: #f1d58b; --red: #a8222b; --red2: #c9343c;
+    --serif: "Caladea", "Cambria", "Georgia", serif;
+    --sans: "Inter", "Segoe UI", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #000; }
+  section {
+    position: relative; width: 1600px; height: 900px; overflow: hidden;
+    background:
+      radial-gradient(ellipse at 30% 10%, rgba(255,255,255,.08), transparent 55%),
+      radial-gradient(ellipse at 80% 100%, rgba(168,34,43,.25), transparent 50%),
+      linear-gradient(160deg, var(--green2), var(--green) 60%, #081a13);
+    color: var(--cream); font-family: var(--serif);
+  }
+  .frame { position: absolute; inset: 22px; border: 2px solid rgba(214,178,94,.75); border-radius: 18px; pointer-events: none; }
+  .frame::after { content: ""; position: absolute; inset: 8px; border: 1px solid rgba(214,178,94,.35); border-radius: 12px; }
+  .snow { position: absolute; inset: 0; pointer-events: none; }
+  .snow i { position: absolute; border-radius: 50%; background: #fff; }
+  .drift { position: absolute; left: 0; right: 0; bottom: 0; height: 90px; }
+  .holly { position: absolute; width: 200px; height: 158px; z-index: 2; }
+  .holly.tl { left: 34px; top: 30px; transform: rotate(-8deg); }
+  .holly.tr { right: 34px; top: 30px; transform: scaleX(-1) rotate(-8deg); }
+
+  .kicker { font-family: var(--sans); font-weight: 700; letter-spacing: .32em; color: var(--gold); font-size: 22px; display: flex; align-items: center; gap: 18px; }
+  .kicker::before, .kicker::after { content: ""; height: 1px; width: 70px; background: var(--gold); opacity: .7; }
+  h1 { font-size: 70px; margin: 6px 0 0; line-height: 1.05; color: var(--cream); text-shadow: 0 3px 12px rgba(0,0,0,.35); }
+  .head { position: absolute; top: 58px; left: 0; right: 0; display: flex; flex-direction: column; align-items: center; text-align: center; }
+
+  .paper {
+    background:
+      radial-gradient(ellipse at 20% 0%, rgba(255,255,255,.6), transparent 60%),
+      linear-gradient(180deg, #f8efdc, var(--paper));
+    color: var(--ink); border-radius: 6px;
+    box-shadow: 0 18px 40px rgba(0,0,0,.45), inset 0 0 0 1px rgba(120,90,40,.2), inset 0 0 60px rgba(160,120,60,.18);
+  }
+  .seal {
+    flex: none; width: 74px; height: 74px; border-radius: 50%; display: grid; place-items: center;
+    background: radial-gradient(circle at 35% 30%, var(--red2), var(--red) 60%, #7c141b);
+    color: var(--gold2); font-weight: 700; font-size: 40px; box-shadow: 0 4px 10px rgba(0,0,0,.35), inset 0 0 0 4px rgba(241,213,139,.35);
+  }
+
+  /* --- 1: berättelsen --- */
+  .story { position: absolute; left: 90px; top: 250px; width: 900px; padding: 40px 48px; transform: rotate(-.6deg); font-size: 29px; line-height: 1.5; }
+  .story p { margin: 0 0 18px; }
+  .story p:last-child { margin: 0; }
+  .story b { color: var(--red); }
+  .timeline { position: absolute; right: 90px; top: 250px; width: 470px; padding: 34px 38px; border-radius: 16px;
+    background: rgba(5,20,14,.55); border: 1.5px solid rgba(214,178,94,.6); box-shadow: 0 18px 40px rgba(0,0,0,.35); }
+  .timeline h2 { font-family: var(--sans); font-size: 20px; letter-spacing: .28em; color: var(--gold); margin: 0 0 22px; font-weight: 700; }
+  .tl { position: relative; padding-left: 34px; }
+  .tl::before { content: ""; position: absolute; left: 9px; top: 12px; bottom: 12px; width: 3px; background: rgba(214,178,94,.45); }
+  .ev { position: relative; margin-bottom: 26px; }
+  .ev:last-child { margin-bottom: 0; }
+  .ev::before { content: ""; position: absolute; left: -32px; top: 10px; width: 17px; height: 17px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 0 5px rgba(214,178,94,.2); }
+  .ev.dark::before { background: #222; box-shadow: 0 0 0 3px var(--gold); }
+  .ev.red::before { background: var(--red2); box-shadow: 0 0 0 5px rgba(201,52,60,.3); }
+  .ev .t { font-family: var(--sans); font-weight: 800; font-size: 34px; color: var(--gold2); line-height: 1; }
+  .ev .d { font-size: 26px; margin-top: 4px; }
+  .death { margin: -8px 0 22px -12px; padding: 10px 14px; border-radius: 10px; background: rgba(168,34,43,.35); border: 1px dashed rgba(241,150,150,.6); font-size: 23px; }
+
+  /* --- 2: förhören --- */
+  .grid { position: absolute; left: 90px; right: 90px; top: 235px; display: grid; grid-template-columns: 1fr 1fr; gap: 34px 40px; }
+  .card { padding: 28px 32px 30px; display: flex; gap: 24px; align-items: flex-start; }
+  .card:nth-child(1) { transform: rotate(-.7deg); }
+  .card:nth-child(2) { transform: rotate(.6deg); }
+  .card:nth-child(3) { transform: rotate(.5deg); }
+  .card:nth-child(4) { transform: rotate(-.5deg); }
+  .who { font-family: var(--sans); font-size: 27px; font-weight: 800; color: var(--red); }
+  .who span { font-weight: 500; color: #6b5a45; font-size: 22px; margin-left: 6px; }
+  .quote { font-style: italic; font-size: 26.5px; line-height: 1.42; margin-top: 8px; }
+  .quote::before, .quote::after { content: "”"; color: var(--red); font-style: normal; font-weight: 700; }
+  .frost { position: absolute; left: 0; right: 0; bottom: 62px; text-align: center; font-size: 30px; font-style: italic; color: var(--gold2); }
+
+  /* --- 3: frågebilden --- */
+  #s3 { height: 720px; }
+  .alibis { position: absolute; left: 70px; right: 70px; top: 200px; bottom: 95px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 30px; }
+  .alibi { padding: 30px 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  .alibi .seal { width: 110px; height: 110px; font-size: 62px; }
+  .alibi .name { font-size: 58px; font-weight: 700; margin-top: 18px; color: var(--ink); line-height: 1; }
+  .alibi .role { font-family: var(--sans); font-size: 24px; color: #6b5a45; margin-top: 8px; font-weight: 600; }
+  .alibi .line { width: 60%; height: 2px; background: rgba(168,34,43,.35); margin: 22px 0; }
+  .alibi .claim { font-size: 38px; line-height: 1.28; font-style: italic; }
+  .facts { position: absolute; top: 62px; left: 0; right: 0; display: flex; justify-content: center; gap: 28px; }
+  .fact { font-family: var(--sans); font-size: 34px; font-weight: 700; padding: 18px 32px; border-radius: 999px; display: flex; gap: 14px; align-items: center;
+    background: rgba(5,20,14,.6); border: 2px solid rgba(214,178,94,.7); }
+  .fact b { color: var(--gold2); }
+  .fact.red { border-color: rgba(230,110,110,.8); background: rgba(120,20,28,.5); }
+
+  /* --- 4: lösningen --- */
+  .solve { position: absolute; left: 170px; right: 170px; top: 250px; padding: 48px 60px; font-size: 33px; line-height: 1.5; }
+  .solve .big { display: flex; align-items: center; gap: 28px; margin-bottom: 26px; }
+  .solve .big .seal { width: 100px; height: 100px; font-size: 56px; }
+  .solve .big div:last-child { font-size: 46px; font-weight: 700; color: var(--red); line-height: 1.15; }
+  .solve p { margin: 0 0 16px; }
+  .solve .others { font-size: 26px; color: #5a4a38; border-top: 2px dashed rgba(168,34,43,.3); padding-top: 18px; margin-top: 22px; }
+</style>
+</head>
+<body>
+
+<!-- 1. Berättelsen -->
+<section id="s1">
+  <div class="snow"></div>
+  <div class="head"><div class="kicker">MORDGÅTA</div><h1>Julafton på Ekeby herrgård</h1></div>
+  <div class="story paper">
+    <p>Det är julafton och snöstormen viner runt Ekeby herrgård. Klockan <b>14.45</b> fäller stormen ett träd över elledningen och hela herrgården blir <b>strömlös</b>. Strömmen kommer inte tillbaka förrän <b>16.10</b>.</p>
+    <p>Klockan <b>16.00</b> hittas den förmögne farbror Sixten död i biblioteket, nedslagen med en tung mässingsljusstake. Läkaren konstaterar att han dog någon gång mellan <b>15.00</b> och <b>16.00</b>.</p>
+    <p>Kommissarie Frost förhör de fyra som fanns på herrgården.</p>
+  </div>
+  <div class="timeline">
+    <h2>TIDSLINJE</h2>
+    <div class="tl">
+      <div class="ev dark"><div class="t">14.45</div><div class="d">Ett träd faller – strömmen går</div></div>
+      <div class="ev red"><div class="t">15.00 – 16.00</div><div class="d">Sixten dör i biblioteket</div></div>
+      <div class="ev red"><div class="t">16.00</div><div class="d">Sixten hittas död</div></div>
+      <div class="ev"><div class="t">16.10</div><div class="d">Strömmen kommer tillbaka</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 2. Förhören -->
+<section id="s2">
+  <div class="snow"></div>
+  <div class="head"><div class="kicker">MORDGÅTA</div><h1>Förhören</h1></div>
+  <div class="grid">
+    <div class="card paper"><div class="seal">E</div><div><div class="who">Ebba<span>systerdotter</span></div>
+      <div class="quote">Jag dukade julbordet i matsalen. Det tog en evighet, jag fick leta fram vartenda stearinljus i huset för att se något.</div></div></div>
+    <div class="card paper"><div class="seal">C</div><div><div class="who">Carl<span>brorson</span></div>
+      <div class="quote">Jag satt i tv-rummet och såg Kalle Anka från början till slut. Jag missar aldrig Ferdinand, det vet alla i släkten.</div></div></div>
+    <div class="card paper"><div class="seal">M</div><div><div class="who">Maj<span>hushållerska</span></div>
+      <div class="quote">Jag var ute i vedboden och bar in ved till kakelugnarna. Se själv, jag har fortfarande snö i håret.</div></div></div>
+    <div class="card paper"><div class="seal">B</div><div><div class="who">Birger<span>granne</span></div>
+      <div class="quote">Jag skottade uppfarten så att gästerna skulle kunna ta sig hit. Jag såg Maj gå fram och tillbaka med vedkorgen flera gånger.</div></div></div>
+  </div>
+  <div class="frost">Kommissarie Frost ler belåtet: ”Tack, då vet jag vem som ljuger.”</div>
+</section>
+
+<!-- 3. Frågebilden (visas mellan frågan och svarsknapparna) -->
+<section id="s3">
+  <div class="snow"></div>
+  <div class="facts">
+    <div class="fact">⚡ Strömlöst <b>14.45–16.10</b></div>
+    <div class="fact red">Död mellan <b>15.00 och 16.00</b></div>
+  </div>
+  <div class="alibis">
+    <div class="alibi paper"><div class="seal">E</div><div class="name">Ebba</div><div class="role">systerdotter</div><div class="line"></div><div class="claim">Dukade julbordet i stearinljusens sken</div></div>
+    <div class="alibi paper"><div class="seal">C</div><div class="name">Carl</div><div class="role">brorson</div><div class="line"></div><div class="claim">Såg hela Kalle Anka i tv-rummet</div></div>
+    <div class="alibi paper"><div class="seal">M</div><div class="name">Maj</div><div class="role">hushållerska</div><div class="line"></div><div class="claim">Bar in ved från vedboden</div></div>
+    <div class="alibi paper"><div class="seal">B</div><div class="name">Birger</div><div class="role">granne</div><div class="line"></div><div class="claim">Skottade uppfarten och såg Maj</div></div>
+  </div>
+</section>
+
+<!-- 4. Lösningen -->
+<section id="s4">
+  <div class="snow"></div>
+  <div class="head"><div class="kicker">LÖSNINGEN</div><h1>Fallet är löst!</h1></div>
+  <div class="solve paper">
+    <div class="big"><div class="seal">C</div><div>Carl ljuger – han är mördaren!</div></div>
+    <p>Strömmen var borta från 14.45 till 16.10. Kalle Anka sänds klockan 15.00–16.00 på julafton – men utan ström fungerade ingen tv. Carl kan alltså inte ha sett Ferdinand.</p>
+    <div class="others">De andra alibina håller: Ebba behövde stearinljus just för att strömmen var borta, och Maj och Birger var ute i snön och kan bekräfta varandra.</div>
+  </div>
+</section>
+
+<script>
+  // Snö, snödrivor och järnek på varje bild (fast slumpfrö så att bilderna blir likadana varje gång).
+  let seed = 11;
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  const holly = `<svg class="holly" viewBox="0 0 190 150"><g>
+    <path d="M20,30 C55,10 90,22 112,52 C96,50 92,64 80,60 C74,74 60,68 52,78 C48,62 34,64 30,50 C22,52 16,42 20,30Z" fill="#1f6b3f" stroke="#124a2a" stroke-width="2"/>
+    <path d="M30,34 C60,40 85,50 108,52" stroke="#124a2a" stroke-width="2" fill="none"/>
+    <path d="M60,8 C92,2 126,20 140,56 C126,48 118,60 108,52 C98,64 88,54 78,60 C80,44 68,40 70,28 C62,26 58,16 60,8Z" fill="#2a8250" stroke="#124a2a" stroke-width="2"/>
+    <circle cx="112" cy="62" r="11" fill="#c9343c"/><circle cx="126" cy="72" r="10" fill="#a8222b"/><circle cx="104" cy="76" r="9" fill="#d4434b"/>
+    <circle cx="109" cy="59" r="3" fill="#fff" opacity=".6"/><circle cx="123" cy="69" r="2.5" fill="#fff" opacity=".6"/></g></svg>`;
+  const drift = `<svg class="drift" viewBox="0 0 1600 90" preserveAspectRatio="none">
+    <path d="M0,60 C150,20 300,70 470,42 C640,14 760,64 930,46 C1100,28 1240,70 1400,40 C1500,22 1560,40 1600,34 L1600,90 L0,90Z" fill="#eef3f6" opacity=".95"/>
+    <path d="M0,74 C200,52 380,86 600,66 C820,46 1000,84 1220,64 C1400,48 1520,70 1600,60 L1600,90 L0,90Z" fill="#fff"/></svg>`;
+  for (const s of document.querySelectorAll("section")) {
+    const snow = s.querySelector(".snow");
+    for (let i = 0; i < 140; i++) {
+      const el = document.createElement("i");
+      const size = 2 + rnd() * 5;
+      Object.assign(el.style, { left: `${rnd() * 100}%`, top: `${rnd() * 100}%`, width: `${size}px`, height: `${size}px`, opacity: (0.15 + rnd() * 0.5).toFixed(2), filter: size > 5 ? "blur(1px)" : "" });
+      snow.appendChild(el);
+    }
+    s.insertAdjacentHTML("beforeend", holly.replace('class="holly"', 'class="holly tl"') + holly.replace('class="holly"', 'class="holly tr"') + drift + '<div class="frame"></div>');
+  }
+</script>
+</body>
+</html>

@@ -164,7 +164,7 @@ export function parseQuiz(raw: unknown): { quiz?: Quiz; errors: string[] } {
     const au = audio(q.audio, `${label}: audio`, errors);
 
     if (type === "slide") {
-      if (!isStr(q.title)) errors.push(`${label} (slide): saknar "title".`);
+      if (!isStr(q.title) && !image) errors.push(`${label} (slide): saknar "title" (eller "image" för en helskärmsbild).`);
       items.push({
         type: "slide",
         title: isStr(q.title) ? q.title.trim() : "",
