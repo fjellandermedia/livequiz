@@ -125,6 +125,8 @@ Ett vanligt webbhotell kan inte köra själva spelet, men det kan visa sidorna. 
 3. Ladda upp innehållet till webbhotellet, gärna i en egen mapp, till exempel `dindomän.se/quiz/`.
 4. Öppna `dindomän.se/quiz/host.html`. QR-koden och adressen på storskärmen pekar då på `dindomän.se/quiz/`.
 
+**Om sidan inte kan ansluta:** många webbhotell skickar en strikt säkerhetsregel (Content-Security-Policy) som bara låter sidan prata med sin egen server. Skriptet lägger därför med en `.htaccess`-fil som ersätter regeln med en som även tillåter din Worker. Det fungerar på webbhotell som kör Apache, vilket de flesta gör. Filen börjar med en punkt och kan vara dold på datorn. Kontrollera att den kommer med vid uppladdningen. Om webbhotellet inte läser `.htaccess` kan du be supporten lägga in regeln i `csp.txt` för din quizmapp.
+
 Det enda som skiljer filerna från dem i `public/` är `config.js`, som talar om var servern finns. Uppdaterar du quizet räcker det att Workern publiceras på nytt. Sidorna på webbhotellet behöver bara laddas upp igen om själva sidorna eller mediefilerna har ändrats.
 
 ### Värdlösenord (rekommenderas)

@@ -307,7 +307,7 @@ const envCache = new Map();
 
 /** Räknar fram ljudnivå och basslag (60 värden per sekund) ur en ljudfil. */
 function analyze(url) {
-  if (!url) return Promise.resolve(null);
+  if (!url || url.startsWith("data:")) return Promise.resolve(null); // t.ex. den tysta ljudfilen som låser upp ljudet
   if (!envCache.has(url)) {
     envCache.set(
       url,

@@ -21,6 +21,34 @@ writeFileSync(
   `${out}/config.js`,
   `// Adressen till quizservern (Cloudflare Workern) som sidorna ansluter till.\nwindow.LIVEQUIZ_SERVER = ${JSON.stringify(server)};\n`,
 );
+// Många webbhotell skickar en strikt Content-Security-Policy som stoppar anslutningen
+// till Workern. På Apache-webbhotell ersätter den här .htaccess-filen den med en
+// policy som tillåter just quizservern (och inget annat utifrån).
+const host = new URL(server).host;
+const ws = server.replace(/^http/, "ws");
+const csp = [
+  "default-src 'self'",
+  "script-src 'self'",
+  "style-src 'self' 'unsafe-inline'",
+  `img-src 'self' data: blob: ${server}`,
+  "media-src 'self' data: blob:",
+  `connect-src 'self' blob: ${server} ${ws}`,
+  "font-src 'self' data:",
+  "frame-ancestors 'self'",
+].join("; ");
+writeFileSync(
+  `${out}/.htaccess`,
+  `# LiveQuiz: tillåt sidorna att ansluta till quizservern ${host}.
+# Webbhotellets egen Content-Security-Policy stoppar annars anslutningen.
+<IfModule mod_headers.c>
+  Header unset Content-Security-Policy
+  Header always unset Content-Security-Policy
+  Header always set Content-Security-Policy "${csp}"
+</IfModule>
+`,
+);
+writeFileSync(`${out}/csp.txt`, csp + "\n");
+
 // Privata mediefiler (t.ex. musik som inte ligger i repot) följer med om de finns.
 if (existsSync("privat/media")) cpSync("privat/media", `${out}/media`, { recursive: true });
 

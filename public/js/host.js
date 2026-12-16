@@ -1,4 +1,4 @@
-import { connect, esc, LETTERS, fmt, Countdown, api } from "./net.js";
+import { connect, esc, LETTERS, fmt, Countdown, api, SERVER } from "./net.js";
 import { sceneHtml, initVisuals } from "./scenes.js";
 
 const $ = (s) => document.querySelector(s);
@@ -228,6 +228,13 @@ async function initSetup() {
   } catch (e) {
     // Visa felet i stället för en tom lista, så att det går att förstå vad som hänt.
     select.innerHTML = `<option value="">⚠ Kunde inte hämta quizlistan (${esc(e.message || "nätverksfel")}). Ladda om sidan.</option>`;
+    if (SERVER) {
+      // Sidorna ligger på en annan server än spelet (t.ex. ett webbhotell).
+      showCreateError(
+        `Kunde inte ansluta till quizservern ${SERVER}. Kontrollera att adressen i config.js stämmer och att den nya versionen är publicerad på Cloudflare. ` +
+          "Om webbläsarens konsol (F12) nämner Content Security Policy blockerar webbhotellet anslutningen: kontrollera att filen .htaccess är uppladdad.",
+      );
+    }
   }
   const saved = JSON.parse(localStorage.getItem(HOST_KEY) || "null");
   if (saved?.pin) {
