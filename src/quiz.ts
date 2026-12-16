@@ -11,7 +11,11 @@ export interface AudioSpec {
   duration: number;
   /** Volym 0–1. */
   volume: number;
+  /** Julscen på storskärmen medan låten spelas. Utelämnad = växlar automatiskt. */
+  scene?: string;
 }
+
+export const SCENES = ["gran", "vinyl", "kulor", "pepparkakor", "ingen"];
 
 interface ItemBase {
   image?: string;
@@ -117,11 +121,17 @@ function audio(v: unknown, label: string, errors: string[]): AudioSpec | undefin
     errors.push(`${label} ska vara ett filnamn, eller { "src": "fil.mp3", "start": 30, "duration": 20 }.`);
     return undefined;
   }
+  let scene: string | undefined;
+  if (v.scene !== undefined) {
+    if (isStr(v.scene) && SCENES.includes(v.scene.trim().toLowerCase())) scene = v.scene.trim().toLowerCase();
+    else errors.push(`${label}.scene ska vara en av: ${SCENES.map((x) => `"${x}"`).join(", ")}.`);
+  }
   return {
     src: v.src.trim(),
     start: num(v.start, 0, 0, 36000, `${label}.start`, errors),
     duration: num(v.duration, 0, 0, 36000, `${label}.duration`, errors),
     volume: num(v.volume, 1, 0, 1, `${label}.volume`, errors),
+    ...(scene ? { scene } : {}),
   };
 }
 

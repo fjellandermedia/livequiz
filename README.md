@@ -153,7 +153,7 @@ Bra att veta:
 | `accept` | text | Lista med godkända svar. Stora och små bokstäver, accenter, skiljetecken och mellanslag spelar ingen roll, och små stavfel godkänns (1 fel från 5 tecken, 2 fel från 10). Stäng av toleransen med `"fuzzy": false`. |
 | `title`, `text` | slide | Rubrik och undertext. En slide med bara `image` (ingen `title`) visas som helskärmsbild, till exempel för en mordgåta eller ett facit. |
 | `image` | alla | Bild som visas på storskärmen: ett filnamn eller en `https://`-adress. |
-| `audio` | alla | Ljud som spelas från värddatorn när frågan startar. Ett filnamn, eller `{ "src": "fil.mp3", "start": 30, "duration": 20, "volume": 0.8 }`, där start och duration anges i sekunder. |
+| `audio` | alla | Ljud som spelas från värddatorn när frågan startar. Ett filnamn, eller `{ "src": "fil.mp3", "start": 30, "duration": 20, "volume": 0.8 }`, där start och duration anges i sekunder. Medan låten spelas visas en animerad julscen som pulserar i takt med musiken, och det snöar på storskärmen. Scenerna växlar automatiskt mellan julgran, vinylskiva, julkulor och dansande pepparkaksgubbar. Välj en själv med `"scene": "gran"`, `"vinyl"`, `"kulor"` eller `"pepparkakor"`, eller stäng av med `"scene": "ingen"`. |
 | `time` | choice, text | Svarstid i sekunder (standard: `settings.time`). |
 | `points` | choice, text | Poängfaktor: `1` normal, `2` dubbla poäng, `0` övningsfråga. |
 
@@ -259,7 +259,7 @@ npm run loadtest -- --url https://livequiz.<ditt-konto>.workers.dev --pin 123456
 - `scripts/gen-quizzes.mjs`: bakar in alla filer i `quiz/` i Workern. Wrangler kör det automatiskt vid `dev` och `deploy`.
 - `src/room.ts`: spelmotorn, en Durable Object per spel. Den använder Cloudflares hibernation-API, så att objektet kan sova mellan meddelanden utan att anslutningarna bryts.
 - `src/quiz.ts`: quizformatet med validering, poängräkning och rättning av fritextsvar.
-- `public/`: deltagarsidan (`index.html`) och värdsidan (`host.html`), i vanlig HTML, CSS och JS utan byggsteg.
+- `public/`: deltagarsidan (`index.html`) och värdsidan (`host.html`), i vanlig HTML, CSS och JS utan byggsteg. Julscenerna under musikfrågorna finns i `public/js/scenes.js`. De ritas i SVG, och takten räknas fram ur ljudfilen i förväg, så själva uppspelningen påverkas inte.
 - `scripts/`: kontroll av quizfiler och lasttest.
 
 Poängformel: `round(1000 × points × (1 − svarstid / (2 × tid)))` för ett rätt svar, annars 0. Lika poäng ger delad placering.

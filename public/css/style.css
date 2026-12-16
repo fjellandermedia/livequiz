@@ -185,6 +185,56 @@ button { cursor: pointer; }
 .eq i:nth-child(4) { animation-delay: -.15s !important; }
 .eq i:nth-child(5) { animation-delay: -.45s !important; }
 @keyframes eq { from { height: 15%; } to { height: 100%; } }
+/* ---------- Julscener medan musiken spelas (public/js/scenes.js) ---------- */
+.host { position: relative; }
+.host > .snow { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+.host > :not(.snow):not(.media-panel) { position: relative; z-index: 1; }
+.scene { --lvl: 0; --kick: 0; align-self: stretch; flex: 1 1 auto; min-width: 0; min-height: 0; display: flex; justify-content: center; animation: fadein .6s ease-out; }
+.scene svg { height: 100%; max-width: 100%; overflow: visible; filter: drop-shadow(0 10px 30px rgba(0,0,0,.35)); }
+.center-stage .scene { height: 42vh; flex: none; width: 100%; }
+.scene :is(.halo, .star, .star-glow, .gift, .glint, .twinkle, .note, .hop, .dancer, .beat-glow) { transform-box: fill-box; transform-origin: center; }
+.scene .halo { animation: twinkle 1.7s ease-in-out infinite alternate; animation-delay: var(--d); }
+@keyframes twinkle { from { opacity: .25; } to { opacity: 1; } }
+.scene .beat-glow { opacity: calc(.45 + var(--lvl) * .55); transform: scale(calc(.94 + var(--kick) * .1)); }
+
+/* Julgran */
+.scene-gran .star { transform: scale(calc(1 + var(--kick) * .28)); }
+.scene-gran .star-glow { transform: scale(calc(.8 + var(--kick) * .7 + var(--lvl) * .2)); }
+.scene-gran .star-rays { transform-box: view-box; transform-origin: 0 0; animation: spin 14s linear infinite; }
+.scene-gran .gift { transform: translateY(calc(var(--kick) * var(--k) * -1)); }
+
+/* Vinylskiva */
+.scene-vinyl .spin { transform-box: view-box; transform-origin: 0 0; animation: spin 1.8s linear infinite; }
+.scene-vinyl .beat-ring { transform-box: view-box; transform-origin: 0 0; opacity: calc(var(--kick) * .9); transform: scale(calc(.92 + var(--kick) * .12)); }
+.scene-vinyl .note { animation: note 4.2s ease-out infinite; animation-delay: var(--d); opacity: 0; }
+@keyframes note {
+  0% { opacity: 0; transform: translate(0, 10px) scale(.5) rotate(0); }
+  15% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--dx), -110px) scale(1.15) rotate(var(--r)); }
+}
+.scene-vinyl .holly { transform: rotate(calc(var(--kick) * 6deg)); transform-origin: 0 0; transform-box: view-box; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Julkulor */
+.scene-kulor .swing { transform-box: view-box; animation: swing var(--sd) ease-in-out infinite alternate; animation-delay: var(--d); }
+@keyframes swing { from { transform: rotate(calc(var(--sa) * -1)); } to { transform: rotate(var(--sa)); } }
+.scene-kulor .glint { opacity: calc(var(--kick) * 1.1); transform: scale(calc(.4 + var(--kick) * .9)) rotate(calc(var(--kick) * 45deg)); }
+.scene-kulor .twinkle { animation: twinkle-s var(--t) ease-in-out infinite; animation-delay: var(--d); }
+@keyframes twinkle-s { 0%, 100% { opacity: 0; transform: scale(.3); } 50% { opacity: .9; transform: scale(1); } }
+
+/* Pepparkaksgubbar */
+.scene-pepparkakor .hop { transform: translateY(calc(var(--kick) * var(--k) * -1)); }
+.scene-pepparkakor .dancer { transform-origin: 50% 100%; animation: dance 1s ease-in-out infinite; animation-delay: var(--dd); }
+@keyframes dance {
+  0%, 100% { transform: rotate(-9deg); }
+  25% { transform: translateY(-8px) rotate(0); }
+  50% { transform: rotate(9deg); }
+  75% { transform: translateY(-8px) rotate(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene *, .scene { animation: none !important; }
+}
 .type-hint { font-size: clamp(20px, 2.6vw, 44px); font-weight: 700; color: var(--muted); text-align: center; }
 
 .options { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2vh 1.2vw; }

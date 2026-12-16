@@ -1,9 +1,11 @@
 import { connect, esc, LETTERS, fmt, Countdown } from "./net.js";
+import { sceneHtml, initVisuals } from "./scenes.js";
 
 const $ = (s) => document.querySelector(s);
 const HOST_KEY = "livequiz-host";
 const audio = $("#audio");
 const timer = new Countdown();
+initVisuals(audio, $("#host"));
 
 /** Lokala filer som värden valt: filnamn → objekt-URL. */
 const localFiles = new Map();
@@ -373,8 +375,10 @@ function pointsBadge(item) {
   return `${item.points} × poäng!`;
 }
 
-const musicBlock = () =>
+const eqBlock = () =>
   `<div class="music"><div class="eq ${audio.paused ? "" : "playing"}"><i></i><i></i><i></i><i></i><i></i></div><span>🎵 Lyssna!</span></div>`;
+/** Julscen medan låten spelas (se scenes.js), eller en enkel equalizer om scenen är avstängd. */
+const musicBlock = (item, index) => sceneHtml(item.audio.scene, index) || eqBlock();
 
 function stageHtml(s) {
   const item = s.item;
@@ -398,12 +402,12 @@ function stageHtml(s) {
     case "slide":
       // En slide med bara en bild (ingen rubrik) visas i helskärm.
       if (item.image && !item.title)
-        return `<div class="full-image"><img src="${esc(resolve(item.image))}" alt="">${item.audio ? musicBlock() : ""}</div>`;
+        return `<div class="full-image"><img src="${esc(resolve(item.image))}" alt="">${item.audio ? eqBlock() : ""}</div>`;
       return `<div class="center-stage">
         <h1>${esc(item.title)}</h1>
         ${item.text ? `<p>${esc(item.text)}</p>` : ""}
         ${item.image ? `<img src="${esc(resolve(item.image))}" alt="">` : ""}
-        ${item.audio ? musicBlock() : ""}
+        ${item.audio ? musicBlock(item, s.index) : ""}
       </div>`;
 
     case "intro":
@@ -419,7 +423,7 @@ function stageHtml(s) {
       const revealed = s.phase === "reveal";
       const r = s.reveal || {};
       const hasMedia = !!(item.image || item.audio);
-      const media = [item.image ? `<img src="${esc(resolve(item.image))}" alt="">` : "", item.audio ? musicBlock() : ""].join("");
+      const media = [item.image ? `<img src="${esc(resolve(item.image))}" alt="">` : "", item.audio ? musicBlock(item, s.index) : ""].join("");
       const badge = pointsBadge(item) ? `<div class="badge">${pointsBadge(item)}</div>` : "";
       const typeHint = item.type === "text" && !revealed ? `<div class="type-hint">✍️ Skriv ditt svar på mobilen</div>` : "";
 
