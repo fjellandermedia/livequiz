@@ -138,7 +138,7 @@ button { cursor: pointer; }
 .lobby .join-info .url { color: var(--accent); font-weight: 800; word-break: break-all; }
 .lobby .pin { font-size: clamp(48px, 9vw, 160px); font-weight: 900; letter-spacing: .06em; line-height: 1; margin: .1em 0 .2em; }
 .lobby .qr { background: #fff; border-radius: 20px; padding: 1vw; width: min(32vw, 52vh); justify-self: center; }
-.lobby .qr img { display: block; width: 100%; }
+.lobby .qr img, .lobby .qr svg { display: block; width: 100%; height: auto; }
 .players-area { min-height: 0; overflow: auto; padding-bottom: 1rem; }
 .players-head { font-size: clamp(16px, 1.8vw, 30px); font-weight: 800; margin: 1vh 0; }
 .chips { display: flex; flex-wrap: wrap; gap: .5rem; }

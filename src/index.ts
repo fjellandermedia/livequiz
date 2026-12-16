@@ -78,7 +78,7 @@ export default {
     const url = new URL(request.url);
     const path = url.pathname;
 
-    if (path.startsWith("/api/") && request.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
+    if (/^\/(api|sse|send)\//.test(path) && request.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
 
     if (path === "/api/config") {
       // Quizen i repot, med titel och antal frågor (inga svar).
@@ -103,6 +103,14 @@ export default {
     if (m) {
       if (request.headers.get("Upgrade") !== "websocket") return new Response("Förväntade WebSocket", { status: 426 });
       return roomFor(env, m[1]).fetch(request);
+    }
+
+    // Reserv när WebSocket är blockerat: händelser via Server-Sent Events, meddelanden via POST.
+    m = path.match(/^\/(sse|send)\/(\d{6})$/);
+    if (m) {
+      if (m[1] === "sse" && request.method !== "GET") return withCors(new Response("Använd GET.", { status: 405 }));
+      if (m[1] === "send" && request.method !== "POST") return withCors(new Response("Använd POST.", { status: 405 }));
+      return withCors(await roomFor(env, m[2]).fetch(request));
     }
 
     m = path.match(/^\/api\/qr\/(\d{6})\.svg$/);

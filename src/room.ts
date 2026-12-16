@@ -9,9 +9,13 @@ import {
 } from "./quiz.ts";
 
 // Ett spelrum = en Durable Object, adresserad med spelets PIN.
-// Alla telefoner och storskärmen är anslutna hit via WebSocket. Rummet använder
+// Alla telefoner och storskärmen är anslutna hit, normalt via WebSocket. Rummet använder
 // Cloudflares "hibernation"-API: mellan meddelanden kan objektet sovas ner utan
 // att anslutningarna bryts, och då läses tillståndet tillbaka från lagringen.
+//
+// Reserv: när WebSocket är blockerat (t.ex. av ett webbhotells säkerhetsregler) ansluter
+// klienten i stället med Server-Sent Events (GET /sse/<pin>) och skickar sina meddelanden
+// som vanliga POST-anrop (/send/<pin>). Båda vägarna hanteras som en "Conn" nedan.
 
 type Phase = "lobby" | "slide" | "intro" | "question" | "reveal" | "scoreboard" | "end";
 
@@ -62,6 +66,24 @@ interface Attachment {
   id: string | null;
 }
 
+/** En anslutning, oavsett om den är en WebSocket eller en SSE-ström. */
+interface Conn {
+  att(): Attachment;
+  setAtt(a: Attachment): void;
+  send(text: string): void;
+  close(code: number, reason: string): void;
+}
+
+interface SseClient {
+  cid: string;
+  role: "host" | "player";
+  att: Attachment;
+  writer: WritableStreamDefaultWriter<Uint8Array>;
+  open: boolean;
+}
+
+const enc = new TextEncoder();
+
 /** Svarstid efter deadline som ändå godtas (nätverksfördröjning). */
 const GRACE_MS = 750;
 const MAX_NAME = 24;
@@ -75,6 +97,9 @@ const randomId = (bytes = 9) =>
 export class QuizRoom extends DurableObject<Env> {
   private game: GameState | null = null;
   private quiz: Quiz | null = null;
+  /** SSE-klienter (bara i minnet: om objektet startar om ansluter klienterna igen). */
+  private streams = new Map<string, SseClient>();
+  private keepalive: ReturnType<typeof setInterval> | null = null;
 
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
@@ -110,6 +135,9 @@ export class QuizRoom extends DurableObject<Env> {
   }
 
   async fetch(request: Request): Promise<Response> {
+    const path = new URL(request.url).pathname;
+    if (path.startsWith("/sse/")) return this.openStream(request);
+    if (path.startsWith("/send/")) return this.receivePost(request);
     if (request.headers.get("Upgrade") !== "websocket") {
       return new Response("Förväntade WebSocket", { status: 426 });
     }
@@ -120,7 +148,7 @@ export class QuizRoom extends DurableObject<Env> {
     server.serializeAttachment({ role, id: null } satisfies Attachment);
 
     if (!this.game || !this.quiz) {
-      this.send(server, { t: "error", code: "nogame", message: "Det finns inget spel med den koden." });
+      this.send(this.wsConn(server), { t: "error", code: "nogame", message: "Det finns inget spel med den koden." });
       server.close(4004, "nogame");
     }
     return new Response(null, { status: 101, webSocket: client });
@@ -129,6 +157,10 @@ export class QuizRoom extends DurableObject<Env> {
   // ---------- WebSocket-händelser ----------
 
   async webSocketMessage(ws: WebSocket, raw: string | ArrayBuffer): Promise<void> {
+    return this.handleMessage(this.wsConn(ws), raw);
+  }
+
+  private async handleMessage(ws: Conn, raw: string | ArrayBuffer): Promise<void> {
     if (typeof raw !== "string" || raw.length > 4096) return;
     let msg: Record<string, unknown>;
     try {
@@ -137,7 +169,7 @@ export class QuizRoom extends DurableObject<Env> {
       return;
     }
     if (!this.game || !this.quiz) return;
-    const att = ws.deserializeAttachment() as Attachment;
+    const att = ws.att();
 
     if (att.role === "host") {
       if (msg.t === "host") return this.hostLogin(ws, msg.key);
@@ -179,15 +211,104 @@ export class QuizRoom extends DurableObject<Env> {
     else if (g.phase === "question") await this.reveal();
   }
 
+  // ---------- SSE-reserv ----------
+
+  private openStream(request: Request): Response {
+    const url = new URL(request.url);
+    const role = url.searchParams.get("role") === "host" ? "host" : "player";
+    const cid = url.searchParams.get("cid") ?? "";
+    if (!/^[\w-]{8,64}$/.test(cid)) return new Response("Ogiltigt anslutnings-id", { status: 400 });
+
+    const old = this.streams.get(cid);
+    if (old) this.dropStream(old);
+    const { readable, writable } = new TransformStream<Uint8Array, Uint8Array>();
+    const c: SseClient = { cid, role, att: { role, id: null }, writer: writable.getWriter(), open: true };
+    this.streams.set(cid, c);
+    this.writeStream(c, ": ansluten\n\n");
+    if (!this.game || !this.quiz) {
+      const conn = this.sseConn(c);
+      this.send(conn, { t: "error", code: "nogame", message: "Det finns inget spel med den koden." });
+      conn.close(4004, "nogame");
+    }
+    this.keepalive ??= setInterval(() => this.pingStreams(), 15000);
+    return new Response(readable, {
+      headers: {
+        "content-type": "text/event-stream; charset=utf-8",
+        "cache-control": "no-store",
+        "x-accel-buffering": "no",
+      },
+    });
+  }
+
+  private async receivePost(request: Request): Promise<Response> {
+    const cid = new URL(request.url).searchParams.get("cid") ?? "";
+    const c = this.streams.get(cid);
+    // 410: strömmen finns inte längre, klienten ska ansluta igen.
+    if (!c || !c.open) return new Response("Ingen anslutning", { status: 410 });
+    const raw = await request.text();
+    await this.handleMessage(this.sseConn(c), raw);
+    return new Response(null, { status: 204 });
+  }
+
+  private writeStream(c: SseClient, text: string) {
+    if (!c.open) return;
+    c.writer.write(enc.encode(text)).catch(() => this.dropStream(c, true));
+  }
+
+  private dropStream(c: SseClient, notify = false) {
+    if (!c.open) return;
+    c.open = false;
+    if (this.streams.get(c.cid) === c) this.streams.delete(c.cid);
+    c.writer.close().catch(() => {});
+    if (!this.streams.size && this.keepalive) {
+      clearInterval(this.keepalive);
+      this.keepalive = null;
+    }
+    if (notify && c.role === "player" && c.att.id && this.game) this.broadcastHosts();
+  }
+
+  /** Håller strömmarna öppna genom proxyer och låter klienten märka om anslutningen dött. */
+  private pingStreams() {
+    for (const c of [...this.streams.values()]) this.writeStream(c, "event: ping\ndata: \n\n");
+  }
+
+  private sseConn(c: SseClient): Conn {
+    return {
+      att: () => c.att,
+      setAtt: (a) => (c.att = a),
+      send: (text) => this.writeStream(c, `data: ${text}\n\n`),
+      close: (code) => {
+        this.writeStream(c, `event: close\ndata: ${code}\n\n`);
+        this.dropStream(c);
+      },
+    };
+  }
+
+  private wsConn(ws: WebSocket): Conn {
+    return {
+      att: () => ws.deserializeAttachment() as Attachment,
+      setAtt: (a) => ws.serializeAttachment(a),
+      send: (text) => ws.send(text),
+      close: (code, reason) => ws.close(code, reason),
+    };
+  }
+
+  /** Alla anslutningar med en viss roll, både WebSockets och SSE-strömmar. */
+  private conns(role: "host" | "player"): Conn[] {
+    const list = this.ctx.getWebSockets(role).map((ws) => this.wsConn(ws));
+    for (const c of this.streams.values()) if (c.role === role && c.open) list.push(this.sseConn(c));
+    return list;
+  }
+
   // ---------- Värd ----------
 
-  private hostLogin(ws: WebSocket, key: unknown) {
+  private hostLogin(ws: Conn, key: unknown) {
     if (typeof key !== "string" || key !== this.game!.hostKey) {
       this.send(ws, { t: "error", code: "auth", message: "Fel värdnyckel." });
       ws.close(4003, "auth");
       return;
     }
-    ws.serializeAttachment({ role: "host", id: "host" } satisfies Attachment);
+    ws.setAtt({ role: "host", id: "host" });
     this.send(ws, this.hostView());
   }
 
@@ -314,11 +435,10 @@ export class QuizRoom extends DurableObject<Env> {
     delete g.players[id];
     delete g.answers[id];
     await this.save();
-    for (const ws of this.ctx.getWebSockets("player")) {
-      const att = ws.deserializeAttachment() as Attachment;
-      if (att.id === id) {
+    for (const ws of this.conns("player")) {
+      if (ws.att().id === id) {
         this.send(ws, { t: "kicked" });
-        ws.serializeAttachment({ role: "player", id: null } satisfies Attachment);
+        ws.setAtt({ role: "player", id: null });
         try {
           ws.close(4001, "kicked");
         } catch {
@@ -331,13 +451,13 @@ export class QuizRoom extends DurableObject<Env> {
 
   // ---------- Spelare ----------
 
-  private async playerJoin(ws: WebSocket, msg: Record<string, unknown>) {
+  private async playerJoin(ws: Conn, msg: Record<string, unknown>) {
     const g = this.game!;
     // Återanslutning med sparad token (t.ex. efter omladdning eller tappad täckning).
     if (typeof msg.token === "string") {
       const p = Object.values(g.players).find((x) => x.token === msg.token);
       if (p) {
-        ws.serializeAttachment({ role: "player", id: p.id } satisfies Attachment);
+        ws.setAtt({ role: "player", id: p.id });
         this.send(ws, { t: "joined", id: p.id, token: p.token, name: p.name });
         this.send(ws, this.playerView(p));
         this.broadcastHosts();
@@ -366,13 +486,13 @@ export class QuizRoom extends DurableObject<Env> {
     };
     g.players[p.id] = p;
     await this.save();
-    ws.serializeAttachment({ role: "player", id: p.id } satisfies Attachment);
+    ws.setAtt({ role: "player", id: p.id });
     this.send(ws, { t: "joined", id: p.id, token: p.token, name: p.name });
     this.send(ws, this.playerView(p));
     this.broadcastHosts();
   }
 
-  private async playerAnswer(ws: WebSocket, p: Player, msg: Record<string, unknown>) {
+  private async playerAnswer(ws: Conn, p: Player, msg: Record<string, unknown>) {
     const g = this.game!;
     const item = this.currentItem();
     if (g.phase !== "question" || !item || item.type === "slide") return;
@@ -417,8 +537,8 @@ export class QuizRoom extends DurableObject<Env> {
 
   private connectedPlayerIds(): Set<string> {
     const ids = new Set<string>();
-    for (const ws of this.ctx.getWebSockets("player")) {
-      const att = ws.deserializeAttachment() as Attachment;
+    for (const ws of this.conns("player")) {
+      const att = ws.att();
       if (att.id && this.game!.players[att.id]) ids.add(att.id);
     }
     return ids;
@@ -555,7 +675,7 @@ export class QuizRoom extends DurableObject<Env> {
 
   // ---------- Hjälpfunktioner ----------
 
-  private send(ws: WebSocket, data: unknown) {
+  private send(ws: Conn, data: unknown) {
     try {
       ws.send(JSON.stringify(data));
     } catch {
@@ -564,7 +684,7 @@ export class QuizRoom extends DurableObject<Env> {
   }
 
   private broadcastHosts() {
-    const hosts = this.ctx.getWebSockets("host").filter((ws) => (ws.deserializeAttachment() as Attachment).id === "host");
+    const hosts = this.conns("host").filter((ws) => ws.att().id === "host");
     if (!hosts.length) return;
     const view = JSON.stringify(this.hostView());
     for (const ws of hosts) {
@@ -579,8 +699,8 @@ export class QuizRoom extends DurableObject<Env> {
   private broadcast() {
     const g = this.game!;
     const ranking = this.ranking();
-    for (const ws of this.ctx.getWebSockets("player")) {
-      const att = ws.deserializeAttachment() as Attachment;
+    for (const ws of this.conns("player")) {
+      const att = ws.att();
       const p = att.id ? g.players[att.id] : undefined;
       if (p) this.send(ws, this.playerView(p, ranking));
     }

@@ -7,6 +7,7 @@
 //     npm run loadtest -- --url https://livequiz.<konto>.workers.dev --pin 123456 --players 100
 //
 // Flaggor: --password <värdlösenord>  --questions <antal>  --time <sekunder per fråga>
+//          --transport sse   (testa reserven med Server-Sent Events + POST i stället för WebSocket)
 
 const args = Object.fromEntries(
   process.argv.slice(2).reduce((acc, a, i, all) => {
@@ -19,6 +20,7 @@ const PLAYERS = Number(args.players || 100);
 const QUESTIONS = Number(args.questions || 5);
 const TIME = Number(args.time || 6);
 const WS_BASE = BASE.replace(/^http/, "ws");
+const TRANSPORT = args.transport === "sse" ? "sse" : "ws";
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const latencies = [];
@@ -35,7 +37,44 @@ function syntheticQuiz() {
   return { title: "Lasttest", settings: { readTime: 1, scoreboardEvery: 2 }, questions };
 }
 
+/** Samma gränssnitt som en WebSocket (send, close, "message"-händelser), men över SSE + POST. */
+async function openSse(pin, role) {
+  const cid = crypto.randomUUID().replace(/-/g, "");
+  const ctrl = new AbortController();
+  const res = await fetch(`${BASE}/sse/${pin}?role=${role}&cid=${cid}`, { signal: ctrl.signal });
+  if (!res.ok) throw new Error(`SSE-fel ${res.status} (${role})`);
+  const target = new EventTarget();
+  (async () => {
+    const dec = new TextDecoder();
+    let buf = "";
+    try {
+      for await (const chunk of res.body) {
+        buf += dec.decode(chunk, { stream: true });
+        let i;
+        while ((i = buf.indexOf("\n\n")) >= 0) {
+          const block = buf.slice(0, i);
+          buf = buf.slice(i + 2);
+          if (block.startsWith("event:")) continue; // ping / close
+          const data = block.split("\n").filter((l) => l.startsWith("data: ")).map((l) => l.slice(6)).join("\n");
+          if (data) target.dispatchEvent(new MessageEvent("message", { data }));
+        }
+      }
+    } catch {
+      /* avbruten */
+    }
+  })();
+  return {
+    addEventListener: (...a) => target.addEventListener(...a),
+    send: (text) =>
+      fetch(`${BASE}/send/${pin}?cid=${cid}`, { method: "POST", headers: { "content-type": "text/plain;charset=UTF-8" }, body: text })
+        .then((r) => r.status !== 204 && console.error(`POST ${r.status}`))
+        .catch((e) => console.error("POST-fel", e.message)),
+    close: () => ctrl.abort(),
+  };
+}
+
 function openSocket(pin, role) {
+  if (TRANSPORT === "sse") return openSse(pin, role);
   return new Promise((resolve, reject) => {
     const ws = new WebSocket(`${WS_BASE}/ws/${pin}?role=${role}`);
     ws.addEventListener("open", () => resolve(ws), { once: true });
@@ -107,7 +146,7 @@ async function main() {
   const bots = Array.from({ length: PLAYERS }, (_, i) => new Bot(pin, i + 1));
   // Anslut i omgångar om 20, ungefär som när en sal full av folk skannar QR-koden.
   for (let i = 0; i < bots.length; i += 20) await Promise.all(bots.slice(i, i + 20).map((b) => b.start()));
-  console.log(`${PLAYERS} botar anslutna på ${Math.round(performance.now() - t0)} ms`);
+  console.log(`${PLAYERS} botar anslutna via ${TRANSPORT === "sse" ? "SSE + POST" : "WebSocket"} på ${Math.round(performance.now() - t0)} ms`);
 
   if (!host) {
     console.log("Botarna väntar. Styr spelet från värdsidan. Avsluta med Ctrl+C.");

@@ -125,7 +125,9 @@ Ett vanligt webbhotell kan inte köra själva spelet, men det kan visa sidorna. 
 3. Ladda upp innehållet till webbhotellet, gärna i en egen mapp, till exempel `dindomän.se/quiz/`.
 4. Öppna `dindomän.se/quiz/host.html`. QR-koden och adressen på storskärmen pekar då på `dindomän.se/quiz/`.
 
-**Om sidan inte kan ansluta:** många webbhotell skickar en strikt säkerhetsregel (Content-Security-Policy) som bara låter sidan prata med sin egen server. Skriptet lägger därför med en `.htaccess`-fil som ersätter regeln med en som även tillåter din Worker. Det fungerar på webbhotell som kör Apache, vilket de flesta gör. Filen börjar med en punkt och kan vara dold på datorn. Kontrollera att den kommer med vid uppladdningen. Om webbhotellet inte läser `.htaccess` kan du be supporten lägga in regeln i `csp.txt` för din quizmapp.
+**Om webbhotellet blockerar WebSocket:** spelet byter då automatiskt till en reserv som går över vanlig `https:`. Händelserna kommer via Server-Sent Events och svaren skickas som vanliga anrop. Det märks inte för deltagarna. Ett quiz med 100 deltagare och 14 frågor kräver ungefär 2 000 anrop, så det ryms gott inom Cloudflares gratisgräns på 100 000 anrop per dag. Testa reserven med `npm run loadtest -- --transport sse`.
+
+**Om sidan inte kan ansluta alls:** många webbhotell skickar en strikt säkerhetsregel (Content-Security-Policy) som bara låter sidan prata med sin egen server. Skriptet lägger därför med en `.htaccess`-fil som ersätter regeln med en som även tillåter din Worker. Det fungerar på webbhotell som kör Apache, vilket de flesta gör. Filen börjar med en punkt och kan vara dold på datorn. Kontrollera att den kommer med vid uppladdningen. Om webbhotellet inte läser `.htaccess` kan du be supporten lägga in regeln i `csp.txt` för din quizmapp.
 
 Det enda som skiljer filerna från dem i `public/` är `config.js`, som talar om var servern finns. Uppdaterar du quizet räcker det att Workern publiceras på nytt. Sidorna på webbhotellet behöver bara laddas upp igen om själva sidorna eller mediefilerna har ändrats.
 
@@ -305,7 +307,7 @@ npm run loadtest -- --url https://livequiz.<ditt-konto>.workers.dev --pin 123456
 
 - `src/index.ts`: Workern. Skapar spel (`POST /api/create`), routar WebSockets (`/ws/<pin>`), ritar QR-koden och serverar webbsidorna.
 - `scripts/gen-quizzes.mjs`: bakar in alla filer i `quiz/` i Workern. Wrangler kör det automatiskt vid `dev` och `deploy`.
-- `src/room.ts`: spelmotorn, en Durable Object per spel. Den använder Cloudflares hibernation-API, så att objektet kan sova mellan meddelanden utan att anslutningarna bryts.
+- `src/room.ts`: spelmotorn, en Durable Object per spel. Den använder Cloudflares hibernation-API, så att objektet kan sova mellan meddelanden utan att anslutningarna bryts. Om WebSocket är blockerat ansluter klienterna i stället med Server-Sent Events (`/sse/<pin>`) och skickar meddelanden med POST (`/send/<pin>`).
 - `src/quiz.ts`: quizformatet med validering, poängräkning och rättning av fritextsvar.
 - `public/`: deltagarsidan (`index.html`) och värdsidan (`host.html`), i vanlig HTML, CSS och JS utan byggsteg. Julscenerna under musikfrågorna finns i `public/js/scenes.js`. De ritas i SVG, och takten räknas fram ur ljudfilen i förväg, så själva uppspelningen påverkas inte.
 - `scripts/`: kontroll av quizfiler och lasttest.

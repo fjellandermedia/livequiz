@@ -21,6 +21,7 @@ let audioKey = null;
 let playToken = 0;
 let stopTimer = null;
 let muted = false;
+let blobBlocked = false;
 let mediaList = [];
 const chipIds = new Set();
 
@@ -153,25 +154,35 @@ function stopAudio() {
 async function playAudio(spec) {
   stopAudio();
   const token = playToken;
-  const src = await audioSrc(spec.src);
+  const direct = resolve(spec.src);
+  let src = blobBlocked ? direct : await audioSrc(spec.src);
   if (token !== playToken) return;
-  audio.src = src;
-  audio.volume = spec.volume ?? 1;
-  audio.muted = muted;
-  if (spec.start) {
-    await new Promise((res) => {
-      if (audio.readyState >= 1) return res();
-      audio.addEventListener("loadedmetadata", res, { once: true });
-      audio.addEventListener("error", res, { once: true });
-    });
-    if (token !== playToken) return;
-    audio.currentTime = spec.start;
-  }
-  try {
-    await audio.play();
-  } catch {
-    flash($("#replay-btn"));
-    return;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    audio.src = src;
+    audio.volume = spec.volume ?? 1;
+    audio.muted = muted;
+    if (spec.start) {
+      await new Promise((res) => {
+        if (audio.readyState >= 1) return res();
+        audio.addEventListener("loadedmetadata", res, { once: true });
+        audio.addEventListener("error", res, { once: true });
+      });
+      if (token !== playToken) return;
+      if (!audio.error) audio.currentTime = spec.start;
+    }
+    try {
+      await audio.play();
+      break;
+    } catch (e) {
+      // Vissa webbhotell förbjuder ljud från blob:-adresser. Spela då filen direkt i stället.
+      if (attempt === 0 && src.startsWith("blob:") && direct !== src && e?.name !== "NotAllowedError") {
+        blobBlocked = true;
+        src = direct;
+        continue;
+      }
+      flash($("#replay-btn"));
+      return;
+    }
   }
   if (spec.duration) stopTimer = setTimeout(() => fadeOut(token), spec.duration * 1000);
 }
@@ -368,7 +379,10 @@ function render() {
     stageKey = key;
     chipIds.clear();
     $("#stage").innerHTML = stageHtml(s);
-    if (s.phase === "lobby") renderMediaPanel();
+    if (s.phase === "lobby") {
+      renderMediaPanel();
+      loadQr(s.pin);
+    }
     else $("#media-panel").classList.add("hidden");
     requestAnimationFrame(() => {
       document.querySelectorAll(".bar[data-w]").forEach((b) => (b.style.width = b.dataset.w));
@@ -391,6 +405,23 @@ function pointsBadge(item) {
 const eqBlock = () =>
   `<div class="music"><div class="eq ${audio.paused ? "" : "playing"}"><i></i><i></i><i></i><i></i><i></i></div><span>🎵 Lyssna!</span></div>`;
 /** Julscen medan låten spelas (se scenes.js), eller en enkel equalizer om scenen är avstängd. */
+/**
+ * QR-koden hämtas som text och läggs in direkt i sidan. Då räcker det att sidan får göra
+ * anrop till servern; en bild från en annan server kan stoppas av webbhotellets säkerhetsregler.
+ */
+const qrCache = new Map();
+async function loadQr(pin) {
+  const url = `${api(`/api/qr/${pin}.svg`)}?base=${encodeURIComponent(joinBase())}`;
+  try {
+    if (!qrCache.has(url)) qrCache.set(url, await fetch(url).then((r) => (r.ok ? r.text() : Promise.reject(r.status))));
+    const box = $("#qr");
+    if (box && /^<svg[\s>]/.test(qrCache.get(url).trim())) box.innerHTML = qrCache.get(url);
+  } catch {
+    const box = $("#qr");
+    if (box) box.innerHTML = `<p style="color:#1b1640;text-align:center">Kunde inte hämta QR-koden.<br>Gå till adressen och skriv in PIN-koden.</p>`;
+  }
+}
+
 /** Deltagarsidans adress: samma mapp som värdsidan, oavsett server eller webbhotell. */
 const joinBase = () => new URL(".", location.href).href;
 const joinAddress = () => joinBase().replace(/^https?:\/\//, "").replace(/\/$/, "");
@@ -409,7 +440,7 @@ function stageHtml(s) {
             <div class="pin">${formatPin(s.pin)}</div>
             <div class="muted">…eller skanna QR-koden med mobilkameran</div>
           </div>
-          <div class="qr"><img src="${api(`/api/qr/${s.pin}.svg`)}?base=${encodeURIComponent(joinBase())}" alt="QR-kod till spelet"></div>
+          <div class="qr" id="qr" role="img" aria-label="QR-kod till spelet"></div>
         </div>
         <div class="players-area" style="max-height:34vh">
           <div class="players-head" id="lobby-count"></div>
