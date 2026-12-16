@@ -37,79 +37,13 @@
       "time": 30
     },
     {
-      "type": "choice",
-      "question": "Vart är familjen på väg när Kevin blir kvarglömd i filmen \"Ensam hemma\"?",
-      "options": [
-        "Paris",
-        "London",
-        "New York",
-        "Rom"
-      ],
-      "answer": "Paris",
-      "time": 20
-    },
-    {
-      "type": "choice",
-      "question": "Om NATUR skrivs så här i punktskrift – vad står det då på den nedre raden?",
-      "image": "punktskrift.svg",
-      "options": [
-        "TUREN",
-        "RUTAN",
-        "LAGEN",
-        "NUDEL"
-      ],
-      "answer": "RUTAN",
-      "time": 30
-    },
-    {
-      "type": "choice",
-      "question": "Varifrån kom helgonet Lucia, som vi firar den 13 december?",
-      "options": [
-        "Grekland",
-        "Spanien",
-        "Sverige",
-        "Sicilien"
-      ],
-      "answer": "Sicilien",
-      "time": 20
-    },
-    {
-      "type": "choice",
-      "question": "Hur många pilar finns det i bilden?",
-      "image": "pilar.svg",
-      "options": [
-        "12",
-        "16",
-        "20",
-        "24"
-      ],
-      "answer": "24",
-      "time": 30
-    },
-    {
-      "type": "choice",
-      "question": "I Japan har det blivit en jultradition att äta mat från en viss snabbmatskedja. Vilken?",
-      "options": [
-        "KFC",
-        "McDonald's",
-        "Subway",
-        "Pizza Hut"
-      ],
-      "answer": "KFC",
-      "time": 20
-    },
-    {
-      "type": "slide",
-      "title": "Musikrundan 🎵",
-      "text": "Lyssna och skriv vem som sjunger!"
-    },
-    {
       "type": "text",
       "question": "Vem sjunger?",
       "audio": {
         "src": "musik1.mp3",
         "start": 0,
-        "duration": 30
+        "duration": 30,
+        "scene": "gran"
       },
       "accept": [
         "Ariana Grande",
@@ -143,7 +77,8 @@
       "audio": {
         "src": "musik1.mp3",
         "start": 0,
-        "duration": 20
+        "duration": 20,
+        "scene": "kulor"
       },
       "options": [
         "2011",
@@ -155,12 +90,38 @@
       "time": 30
     },
     {
+      "type": "choice",
+      "question": "Vart är familjen på väg när Kevin blir kvarglömd i filmen \"Ensam hemma\"?",
+      "options": [
+        "Paris",
+        "London",
+        "New York",
+        "Rom"
+      ],
+      "answer": "Paris",
+      "time": 20
+    },
+    {
+      "type": "choice",
+      "question": "Om NATUR skrivs så här i punktskrift – vad står det då på den nedre raden?",
+      "image": "punktskrift.svg",
+      "options": [
+        "TUREN",
+        "RUTAN",
+        "LAGEN",
+        "NUDEL"
+      ],
+      "answer": "RUTAN",
+      "time": 30
+    },
+    {
       "type": "text",
       "question": "Vem sjunger?",
       "audio": {
         "src": "musik2.mp3",
         "start": 0,
-        "duration": 30
+        "duration": 30,
+        "scene": "vinyl"
       },
       "accept": [
         "Michael Bublé",
@@ -203,7 +164,8 @@
       "audio": {
         "src": "musik2.mp3",
         "start": 0,
-        "duration": 20
+        "duration": 20,
+        "scene": "pepparkakor"
       },
       "options": [
         "40-tal",
@@ -215,12 +177,38 @@
       "time": 30
     },
     {
+      "type": "choice",
+      "question": "Varifrån kom helgonet Lucia, som vi firar den 13 december?",
+      "options": [
+        "Grekland",
+        "Spanien",
+        "Sverige",
+        "Sicilien"
+      ],
+      "answer": "Sicilien",
+      "time": 20
+    },
+    {
+      "type": "choice",
+      "question": "Hur många pilar finns det i bilden?",
+      "image": "pilar.svg",
+      "options": [
+        "12",
+        "16",
+        "20",
+        "24"
+      ],
+      "answer": "24",
+      "time": 30
+    },
+    {
       "type": "text",
       "question": "Vem sjunger?",
       "audio": {
         "src": "musik3.mp3",
         "start": 0,
-        "duration": 30
+        "duration": 30,
+        "scene": "kulor"
       },
       "accept": [
         "Just D",
@@ -247,7 +235,8 @@
       "audio": {
         "src": "musik3.mp3",
         "start": 0,
-        "duration": 20
+        "duration": 20,
+        "scene": "vinyl"
       },
       "options": [
         "1988",
@@ -257,6 +246,18 @@
       ],
       "answer": "1991",
       "time": 30
+    },
+    {
+      "type": "choice",
+      "question": "I Japan har det blivit en jultradition att äta mat från en viss snabbmatskedja. Vilken?",
+      "options": [
+        "KFC",
+        "McDonald's",
+        "Subway",
+        "Pizza Hut"
+      ],
+      "answer": "KFC",
+      "time": 20
     },
     {
       "type": "slide",
