@@ -207,6 +207,7 @@ Bra att veta:
 | `time` | choice, text | Svarstid i sekunder (standard: `settings.time`). |
 | `points` | choice, text | Poängfaktor: `1` normal, `2` dubbla poäng, `0` övningsfråga. |
 | `scoreboard` | choice, text | `false` hoppar över topplistan efter frågan, till exempel mellan två frågor om samma låt. |
+| `music` | choice, text | Bakgrundsmusik medan just den här frågan läses och besvaras, t.ex. `"rudolph.mp3"` eller `{ "src": "rudolph.mp3", "start": 10, "volume": 0.4 }`. Börjar från början (eller `start`) och tonas ut vid facit. Standardvolymen är 35 %. Ersätter `settings.backgroundMusic` för frågan. |
 
 ### Inställningar (`settings`)
 

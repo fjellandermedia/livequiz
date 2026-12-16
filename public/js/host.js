@@ -241,24 +241,54 @@ async function loadInto(el, name) {
   };
 }
 
-async function setBackground(on, spec) {
+let bgToken = 0;
+/** Var den gemensamma bakgrundslåten slutade, så att den kan fortsätta där nästa gång. */
+let sharedPos = 0;
+
+/**
+ * Spelar bakgrundsmusik. En låt som hör till en viss fråga börjar från början (eller "start"),
+ * den gemensamma låten (settings.backgroundMusic) fortsätter där den slutade.
+ */
+let bgWant = null;
+async function setBackground(on, spec, shared) {
+  // Värdsidan får en ny vy vid varje svar; gör bara något när önskad låt faktiskt ändras.
+  const want = on && spec ? `${spec.src}|${spec.volume}` : null;
+  if (want === bgWant) return;
+  bgWant = want;
+  const token = ++bgToken;
   if (!on || !spec) {
-    if (!bgAudio.paused) fadeTo(bgAudio, 0, 900);
+    if (!bgAudio.paused) fadeTo(bgAudio, 0, 900, () => bgSrcName === sharedName && (sharedPos = bgAudio.currentTime));
     return;
   }
-  if (bgSrcName !== spec.src) {
-    bgSrcName = spec.src;
-    await loadInto(bgAudio, spec.src);
-    if (spec.start) bgAudio.currentTime = spec.start;
+  const name = spec.src;
+  if (bgSrcName !== name) {
+    // Byt låt: tona snabbt ut den gamla först.
+    if (!bgAudio.paused) await new Promise((res) => fadeTo(bgAudio, 0, 400, res));
+    if (token !== bgToken) return;
+    if (bgSrcName === sharedName) sharedPos = bgAudio.currentTime;
+    bgSrcName = name;
+    await loadInto(bgAudio, name);
+    if (token !== bgToken) return;
+    await new Promise((res) => {
+      if (bgAudio.readyState >= 1) return res();
+      bgAudio.addEventListener("loadedmetadata", res, { once: true });
+      bgAudio.addEventListener("error", res, { once: true });
+    });
+    if (token !== bgToken) return;
+    try {
+      bgAudio.currentTime = shared && sharedPos ? sharedPos : spec.start || 0;
+    } catch {
+      /* ignorera */
+    }
   }
   bgAudio.muted = muted;
   if (bgAudio.paused) {
     bgAudio.volume = 0;
     bgAudio.play().catch(() => {});
   }
-  // Fortsätter där den slutade förra gången, så att det inte blir samma början varje fråga.
-  fadeTo(bgAudio, spec.volume ?? 0.4, 1200);
+  fadeTo(bgAudio, spec.volume ?? 0.35, 1200);
 }
+let sharedName = null;
 
 async function playEndMusic(spec) {
   await loadInto(endAudio, spec.src);
@@ -272,13 +302,11 @@ function handleMusic(s) {
   const st = s.settings || {};
   const item = s.item;
   // Bakgrundsmusik medan man läser och svarar, men bara på frågor utan eget ljud.
-  const bgOn =
-    !!st.backgroundMusic &&
-    ["intro", "question"].includes(s.phase) &&
-    item &&
-    item.type !== "slide" &&
-    !item.audio;
-  setBackground(bgOn, st.backgroundMusic);
+  // Frågans egen låt (item.music) eller den gemensamma (settings.backgroundMusic).
+  const spec = item?.music || st.backgroundMusic;
+  sharedName = st.backgroundMusic?.src ?? null;
+  const bgOn = !!spec && ["intro", "question"].includes(s.phase) && item && item.type !== "slide" && !item.audio;
+  setBackground(bgOn, spec, !item?.music);
 
   const key = s.phase === "end" ? `end:${s.pin}` : null;
   if (key && key !== endKey && st.endMusic) {

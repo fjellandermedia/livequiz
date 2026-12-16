@@ -4,10 +4,6 @@
     "time": 15,
     "readTime": 3,
     "scoreboardEvery": 1,
-    "backgroundMusic": {
-      "src": "lounge.mp3",
-      "volume": 0.35
-    },
     "endMusic": {
       "src": "fanfar.mp3",
       "volume": 1
@@ -29,7 +25,8 @@
         "Comet"
       ],
       "answer": "Chaser",
-      "time": 15
+      "time": 15,
+      "music": "rudolph.mp3"
     },
     {
       "type": "choice",
@@ -42,7 +39,8 @@
         "11"
       ],
       "answer": "10",
-      "time": 25
+      "time": 25,
+      "music": "jingle-bell-rock.mp3"
     },
     {
       "type": "text",
@@ -108,7 +106,8 @@
         "Rom"
       ],
       "answer": "Paris",
-      "time": 15
+      "time": 15,
+      "music": "rockin-around.mp3"
     },
     {
       "type": "choice",
@@ -121,7 +120,8 @@
         "NUDEL"
       ],
       "answer": "RUTAN",
-      "time": 25
+      "time": 25,
+      "music": "stilla-natt.mp3"
     },
     {
       "type": "text",
@@ -196,7 +196,8 @@
         "Sicilien"
       ],
       "answer": "Sicilien",
-      "time": 15
+      "time": 15,
+      "music": "sankta-lucia.mp3"
     },
     {
       "type": "choice",
@@ -209,7 +210,8 @@
         "24"
       ],
       "answer": "24",
-      "time": 25
+      "time": 25,
+      "music": "sleigh-ride.mp3"
     },
     {
       "type": "text",
@@ -268,7 +270,8 @@
         "Pizza Hut"
       ],
       "answer": "KFC",
-      "time": 15
+      "time": 15,
+      "music": "christmas-eve.mp3"
     },
     {
       "type": "slide",
@@ -290,7 +293,8 @@
       ],
       "answer": "Carl",
       "time": 30,
-      "points": 2
+      "points": 2,
+      "music": "carol-of-the-bells.mp3"
     },
     {
       "type": "slide",

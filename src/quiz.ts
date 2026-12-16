@@ -22,7 +22,12 @@ interface ItemBase {
   audio?: AudioSpec;
   /** false = hoppa över topplistan efter den här frågan (t.ex. mellan två frågor om samma låt). */
   scoreboard?: boolean;
+  /** Bakgrundsmusik under just den här frågan (ersätter settings.backgroundMusic). */
+  music?: AudioSpec;
 }
+
+/** Standardvolym för bakgrundsmusik, så att den inte tar över. */
+const BACKGROUND_VOLUME = 0.35;
 
 export interface ChoiceQuestion extends ItemBase {
   type: "choice";
@@ -120,6 +125,13 @@ function media(v: unknown, label: string, errors: string[]): string | undefined 
   return v.trim();
 }
 
+/** Som audio(), men med lägre standardvolym (bakgrundsmusik). */
+function backgroundAudio(v: unknown, label: string, errors: string[]): AudioSpec | undefined {
+  const spec = audio(v, label, errors);
+  if (spec && !(isObj(v) && v.volume !== undefined)) spec.volume = BACKGROUND_VOLUME;
+  return spec;
+}
+
 function audio(v: unknown, label: string, errors: string[]): AudioSpec | undefined {
   if (v === undefined || v === null || v === "") return undefined;
   if (typeof v === "string") return { src: v.trim(), start: 0, duration: 0, volume: 1 };
@@ -161,7 +173,7 @@ export function parseQuiz(raw: unknown): { quiz?: Quiz; errors: string[] } {
     showQuestionOnPhones: bool(s.showQuestionOnPhones, DEFAULT_SETTINGS.showQuestionOnPhones, "settings.showQuestionOnPhones", errors),
     maxPlayers: num(s.maxPlayers, DEFAULT_SETTINGS.maxPlayers, 1, 2000, "settings.maxPlayers", errors),
   };
-  const bg = audio(s.backgroundMusic, "settings.backgroundMusic", errors);
+  const bg = backgroundAudio(s.backgroundMusic, "settings.backgroundMusic", errors);
   if (bg) settings.backgroundMusic = bg;
   const endMusic = audio(s.endMusic, "settings.endMusic", errors);
   if (endMusic) settings.endMusic = endMusic;
@@ -199,7 +211,11 @@ export function parseQuiz(raw: unknown): { quiz?: Quiz; errors: string[] } {
     const question = isStr(q.question) ? q.question.trim() : "";
     const time = num(q.time, settings.time, 3, 600, `${label}: time`, errors);
     const points = num(q.points, 1, 0, 10, `${label}: points`, errors);
-    const scoreboard = q.scoreboard === undefined ? {} : { scoreboard: bool(q.scoreboard, true, `${label}: scoreboard`, errors) };
+    // Valfria fält som bara tas med när de angetts.
+    const extra: { scoreboard?: boolean; music?: AudioSpec } = {};
+    if (q.scoreboard !== undefined) extra.scoreboard = bool(q.scoreboard, true, `${label}: scoreboard`, errors);
+    const music = backgroundAudio(q.music, `${label}: music`, errors);
+    if (music) extra.music = music;
 
     if (type === "choice") {
       const options = Array.isArray(q.options) ? q.options : [];
@@ -228,7 +244,7 @@ export function parseQuiz(raw: unknown): { quiz?: Quiz; errors: string[] } {
         }
       }
       if (q.answer === undefined) errors.push(`${label}: saknar "answer" (texten på det rätta alternativet).`);
-      items.push({ type: "choice", question, options: optStrs, correct, time, points, image, audio: au, ...scoreboard });
+      items.push({ type: "choice", question, options: optStrs, correct, time, points, image, audio: au, ...extra });
       return;
     }
 
@@ -248,7 +264,7 @@ export function parseQuiz(raw: unknown): { quiz?: Quiz; errors: string[] } {
         points,
         image,
         audio: au,
-        ...scoreboard,
+        ...extra,
       });
       return;
     }
@@ -268,7 +284,7 @@ export function mediaFiles(quiz: Quiz): string[] {
     if (m && !/^https?:\/\//i.test(m)) out.add(m);
   }
   for (const it of quiz.items) {
-    for (const m of [it.image, it.audio?.src]) {
+    for (const m of [it.image, it.audio?.src, it.type === "slide" ? undefined : it.music?.src]) {
       if (m && !/^https?:\/\//i.test(m)) out.add(m);
     }
   }
