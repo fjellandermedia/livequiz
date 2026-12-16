@@ -348,7 +348,8 @@ export class QuizRoom extends DurableObject<Env> {
         if (remaining.length === 0) return { action: "end" };
         const every = q.settings.scoreboardEvery;
         const moreQuestions = remaining.some((i) => i.type !== "slide");
-        if (moreQuestions && every > 0 && g.questionNumber % every === 0) return { action: "scoreboard" };
+        const skip = this.currentItem()?.scoreboard === false;
+        if (moreQuestions && !skip && every > 0 && g.questionNumber % every === 0) return { action: "scoreboard" };
         return { action: "goto", index: g.index + 1 };
       }
       case "end":

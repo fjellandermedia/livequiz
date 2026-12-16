@@ -69,7 +69,8 @@
         "Arjana",
         "Ariyana"
       ],
-      "time": 30
+      "time": 30,
+      "scoreboard": false
     },
     {
       "type": "choice",
@@ -156,7 +157,8 @@
         "Bubel",
         "Buble"
       ],
-      "time": 30
+      "time": 30,
+      "scoreboard": false
     },
     {
       "type": "choice",
@@ -203,7 +205,7 @@
     },
     {
       "type": "text",
-      "question": "Vem sjunger?",
+      "question": "Vilket band ligger bakom?",
       "audio": {
         "src": "musik3.mp3",
         "start": 0,
@@ -227,7 +229,8 @@
         "Jsut D",
         "Just The D"
       ],
-      "time": 30
+      "time": 30,
+      "scoreboard": false
     },
     {
       "type": "choice",

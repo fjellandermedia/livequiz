@@ -206,6 +206,7 @@ Bra att veta:
 | `audio` | alla | Ljud som spelas från värddatorn när frågan startar. Ett filnamn, eller `{ "src": "fil.mp3", "start": 30, "duration": 20, "volume": 0.8 }`, där start och duration anges i sekunder. Medan låten spelas visas en animerad julscen som pulserar i takt med musiken, och det snöar på storskärmen. Scenerna växlar automatiskt mellan julgran, vinylskiva, julkulor och dansande pepparkaksgubbar. Välj en själv med `"scene": "gran"`, `"vinyl"`, `"kulor"` eller `"pepparkakor"`, eller stäng av med `"scene": "ingen"`. |
 | `time` | choice, text | Svarstid i sekunder (standard: `settings.time`). |
 | `points` | choice, text | Poängfaktor: `1` normal, `2` dubbla poäng, `0` övningsfråga. |
+| `scoreboard` | choice, text | `false` hoppar över topplistan efter frågan, till exempel mellan två frågor om samma låt. |
 
 ### Inställningar (`settings`)
 

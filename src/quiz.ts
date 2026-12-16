@@ -20,6 +20,8 @@ export const SCENES = ["gran", "vinyl", "kulor", "pepparkakor", "ingen"];
 interface ItemBase {
   image?: string;
   audio?: AudioSpec;
+  /** false = hoppa över topplistan efter den här frågan (t.ex. mellan två frågor om samma låt). */
+  scoreboard?: boolean;
 }
 
 export interface ChoiceQuestion extends ItemBase {
@@ -189,6 +191,7 @@ export function parseQuiz(raw: unknown): { quiz?: Quiz; errors: string[] } {
     const question = isStr(q.question) ? q.question.trim() : "";
     const time = num(q.time, settings.time, 3, 600, `${label}: time`, errors);
     const points = num(q.points, 1, 0, 10, `${label}: points`, errors);
+    const scoreboard = q.scoreboard === undefined ? {} : { scoreboard: bool(q.scoreboard, true, `${label}: scoreboard`, errors) };
 
     if (type === "choice") {
       const options = Array.isArray(q.options) ? q.options : [];
@@ -217,7 +220,7 @@ export function parseQuiz(raw: unknown): { quiz?: Quiz; errors: string[] } {
         }
       }
       if (q.answer === undefined) errors.push(`${label}: saknar "answer" (texten på det rätta alternativet).`);
-      items.push({ type: "choice", question, options: optStrs, correct, time, points, image, audio: au });
+      items.push({ type: "choice", question, options: optStrs, correct, time, points, image, audio: au, ...scoreboard });
       return;
     }
 
@@ -237,6 +240,7 @@ export function parseQuiz(raw: unknown): { quiz?: Quiz; errors: string[] } {
         points,
         image,
         audio: au,
+        ...scoreboard,
       });
       return;
     }
