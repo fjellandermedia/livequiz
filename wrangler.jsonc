@@ -18,5 +18,8 @@
     "bindings": [{ "name": "ROOMS", "class_name": "QuizRoom" }]
   },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["QuizRoom"] }],
-  "observability": { "enabled": true }
+  "observability": { "enabled": true },
+  // Behåll variabler som satts i Cloudflare-panelen (t.ex. HOST_PASSWORD som vanlig text)
+  // när Workern byggs om från GitHub. Hemligheter (Secret) behålls alltid.
+  "keep_vars": true
 }
