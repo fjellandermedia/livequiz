@@ -398,7 +398,7 @@ function stageHtml(s) {
             <div class="pin">${formatPin(s.pin)}</div>
             <div class="muted">…eller skanna QR-koden med mobilkameran</div>
           </div>
-          <div class="qr"><img src="/api/qr/${s.pin}.svg" alt="QR-kod till spelet"></div>
+          <div class="qr"><img src="/api/qr/${s.pin}.svg?origin=${encodeURIComponent(location.origin)}" alt="QR-kod till spelet"></div>
         </div>
         <div class="players-area" style="max-height:34vh">
           <div class="players-head" id="lobby-count"></div>

@@ -81,6 +81,37 @@ npx wrangler login
 npx wrangler deploy
 ```
 
+### Egen adress (t.ex. quiz.dindomän.se)
+
+Quizet fungerar under vilken adress som helst. Länkar, WebSockets och QR-koden följer den adress som står i webbläsaren.
+
+**Om domänens DNS ligger hos Cloudflare (enklast):** gå till Workers & Pages → livequiz → Settings → Domains & Routes → Add → Custom domain och skriv till exempel `quiz.dindomän.se`. Cloudflare fixar certifikatet själv.
+
+**Om du har en egen server med nginx:** låt servern skicka vidare allt till workers.dev. Byt ut adresserna och lägg till certifikat, till exempel med certbot:
+
+```nginx
+map $http_upgrade $connection_upgrade { default upgrade; '' close; }
+
+server {
+    listen 443 ssl;
+    server_name quiz.dindomän.se;
+    # ssl_certificate och ssl_certificate_key, till exempel från certbot
+
+    location / {
+        proxy_pass https://livequiz.DITTNAMN.workers.dev;
+        proxy_set_header Host livequiz.DITTNAMN.workers.dev;
+        proxy_ssl_server_name on;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;          # WebSockets
+        proxy_set_header Connection $connection_upgrade;
+        proxy_read_timeout 1h;                           # håll spelets anslutningar öppna
+        proxy_buffering off;
+    }
+}
+```
+
+Raderna för WebSockets är nödvändiga. Utan dem kan deltagarna inte ansluta till spelet. Vanliga webbhotell utan egen nginx eller Apache klarar oftast inte att skicka vidare WebSockets. Använd då Cloudflare-varianten ovan.
+
 ### Värdlösenord (rekommenderas)
 
 Utan lösenord kan vem som helst som hittar `/host` skapa egna spel. Det påverkar inte ditt spel, men lägg ändå till ett lösenord:

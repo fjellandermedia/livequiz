@@ -89,7 +89,13 @@ export default {
     }
 
     m = path.match(/^\/api\/qr\/(\d{6})\.svg$/);
-    if (m) return qrSvg(`${url.origin}/?pin=${m[1]}`);
+    if (m) {
+      // Värdsidan skickar med adressen den visas på (?origin=), så att QR-koden
+      // pekar rätt även när quizet körs bakom en egen domän eller proxy.
+      const origin = url.searchParams.get("origin");
+      const base = origin && /^https?:\/\/[a-z0-9.-]+(:\d{1,5})?$/i.test(origin) ? origin : url.origin;
+      return qrSvg(`${base}/?pin=${m[1]}`);
+    }
 
     return env.ASSETS.fetch(request);
   },
