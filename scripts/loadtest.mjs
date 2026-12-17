@@ -5,6 +5,7 @@
 //
 //   Låt botar gå med i ett spel som du själv styr från värdsidan:
 //     npm run loadtest -- --url https://livequiz.<konto>.workers.dev --pin 123456 --players 100
+//   (generalrepetition: rapporterar varje fråga och avslutar när spelet når slutskärmen)
 //
 // Flaggor: --password <värdlösenord>  --questions <antal>  --time <sekunder per fråga>
 //          --transport sse   (testa reserven med Server-Sent Events + POST i stället för WebSocket)
@@ -106,12 +107,13 @@ class Bot {
         const right = Math.random() < this.skill;
         const payload =
           m.question.type === "choice"
-            ? { choice: right ? 1 : [0, 2, 3][Math.floor(Math.random() * 3)] }
+            ? { choice: right ? 1 % (m.question.options?.length || 4) : Math.floor(Math.random() * (m.question.options?.length || 4)) }
             : { text: right ? (Math.random() < 0.5 ? "abba" : "Abbba") : "Roxette" };
         this.sentAt = performance.now();
         this.ws.send(JSON.stringify({ t: "answer", index: m.index, ...payload }));
       }, delay);
     }
+    if (m.phase === "question" && m.answered) (this.acked ??= new Set()).add(m.index);
     if (m.phase === "question" && m.answered && this.sentAt) {
       latencies.push(performance.now() - this.sentAt);
       this.sentAt = null;
@@ -148,10 +150,7 @@ async function main() {
   for (let i = 0; i < bots.length; i += 20) await Promise.all(bots.slice(i, i + 20).map((b) => b.start()));
   console.log(`${PLAYERS} botar anslutna via ${TRANSPORT === "sse" ? "SSE + POST" : "WebSocket"} på ${Math.round(performance.now() - t0)} ms`);
 
-  if (!host) {
-    console.log("Botarna väntar. Styr spelet från värdsidan. Avsluta med Ctrl+C.");
-    return;
-  }
+  if (!host) return followHostedGame(bots);
 
   await sleep(1000);
   if (hostState?.playerCount !== PLAYERS) throw new Error(`Värden ser ${hostState?.playerCount} spelare, väntade ${PLAYERS}`);
@@ -196,6 +195,54 @@ async function main() {
   console.log("✓ Lasttestet gick igenom");
   for (const b of bots) b.ws.close();
   host.close();
+}
+
+/**
+ * Generalrepetition: värden styr spelet från värdsidan, botarna spelar med.
+ * Skriver ut hur många svar som bekräftades på varje fråga och avslutar vid slutskärmen.
+ */
+async function followHostedGame(bots) {
+  console.log("Botarna väntar i lobbyn. Styr spelet från värdsidan.");
+  const limit = Date.now() + Number(args.minutes || 90) * 60_000;
+  const reported = new Set();
+  let lastLatency = 0;
+  let allOk = true;
+  while (Date.now() < limit) {
+    await sleep(250);
+    // En fråga är klar när botarna har lämnat frågefasen för den.
+    for (const b of bots) {
+      const s = b.state;
+      if (s?.phase === "question") (b.seenQ ??= new Set()).add(s.index);
+      if (!s || s.phase === "question" || !b.seenQ?.has(s.index) || reported.has(s.index)) continue;
+      reported.add(s.index);
+      setTimeout(() => {
+        const idx = s.index;
+        const asked = bots.filter((x) => x.answered.has(idx)).length;
+        const saw = bots.filter((x) => x.seenQ?.has(idx)).length;
+        const acked = bots.filter((x) => x.acked?.has(idx)).length;
+        const lat = latencies.slice(lastLatency).sort((a, c) => a - c);
+        lastLatency = latencies.length;
+        const med = Math.round(lat[Math.floor((lat.length - 1) / 2)] ?? 0);
+        const max = Math.round(lat.at(-1) ?? 0);
+        const ok = acked === bots.length;
+        if (!ok) allOk = false;
+        console.log(`  ${ok ? "✓" : "!"} Fråga ${s.questionNumber ?? idx}: ${acked}/${bots.length} svar bekräftade (${asked} skickade, ${saw} såg frågan), svarstid median ${med} ms, max ${max} ms`);
+      }, 1500);
+    }
+    if (bots.every((b) => b.state?.phase === "end")) {
+      await sleep(1800);
+      const connected = bots.filter((b) => b.state).length;
+      console.log(`\nAlla ${connected} botar fick slutskärmen.`);
+      latencies.sort((a, b) => a - b);
+      const pct = (p) => Math.round(latencies[Math.floor((latencies.length - 1) * p)] ?? 0);
+      console.log(`Svarstid totalt: median ${pct(0.5)} ms, 95:e percentil ${pct(0.95)} ms, max ${pct(1)} ms`);
+      console.log(allOk ? "✓ Generalrepetitionen gick igenom" : "! Några svar bekräftades inte, se ovan");
+      for (const b of bots) b.ws.close();
+      return;
+    }
+  }
+  console.log("Tiden tog slut innan spelet var klart.");
+  for (const b of bots) b.ws.close();
 }
 
 main().catch((e) => {
